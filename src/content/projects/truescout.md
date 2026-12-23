@@ -40,7 +40,7 @@ Ratings are position-scoped (forwards rated on attack contribution, defenders on
 
 ## Decision Output — Monte Carlo Bracket Simulation
 
-Group-stage win probabilities are derived from the player ratings via a lightweight Elo-informed model calibrated on recent international results. From there, 100,000 Monte Carlo simulations are run for the full bracket — each simulation draws from the win-probability distributions, propagates teams through knockout rounds, and records final placement.
+Each team's strength is the average rating of its 15 highest-rated players. A Bradley–Terry model with an allowance for draws turns the gap between two teams into a probability of advancing, with its scale fitted to the tournament's completed knockout matches. The remaining bracket was then simulated 100,000 times on each run, carrying winners through every round to the final.
 
 The output is a calibrated probability distribution for every team reaching every stage: Round of 32, Round of 16, Quarterfinals, Semifinals, Final, and Champion. These are presented as percentages on the dashboard, not fake certainty.
 

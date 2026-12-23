@@ -6,6 +6,7 @@ import BentoCard from '../../components/primitives/BentoCard.astro';
 import { Icon } from 'astro-icon/components';
 import { getCollection } from 'astro:content';
 import { buildMeta } from '../../lib/seo';
+import { statusLabel } from '../../lib/projects';
 
 const meta = buildMeta({
   title: 'Projects — Shehzad Anwar',
@@ -23,11 +24,6 @@ const projects = allProjects.sort((a, b) => {
   return b.data.publishedAt.getTime() - a.data.publishedAt.getTime();
 });
 
-const statusLabel: Record<string, string> = {
-  shipped: 'Shipped',
-  'in-progress': 'In progress',
-  archived: 'Archived',
-};
 ---
 
 <PageLayout meta={meta}>
@@ -40,7 +36,7 @@ const statusLabel: Record<string, string> = {
       </p>
     </header>
 
-    <BentoGrid class="reveal-on-scroll">
+    <BentoGrid>
       {projects.map((project) => (
         <BentoCard
           href={`/projects/${project.data.slug}`}
@@ -55,11 +51,8 @@ const statusLabel: Record<string, string> = {
               </span>
             )}
             <span class={`status-badge status-badge--${project.data.status}`}>
-              {statusLabel[project.data.status] ?? project.data.status}
+              {statusLabel[project.data.status]}
             </span>
-            {project.data.featured && (
-              <span class="featured-badge">Featured</span>
-            )}
           </div>
 
           <h2 class="card-title">{project.data.title}</h2>
@@ -70,9 +63,6 @@ const statusLabel: Record<string, string> = {
               {project.data.stack.slice(0, 4).map(s => (
                 <span class="chip">{s}</span>
               ))}
-              {project.data.stack.length > 4 && (
-                <span class="chip">+{project.data.stack.length - 4}</span>
-              )}
             </div>
             <time class="card-date">
               {project.data.publishedAt.getFullYear()}
@@ -123,15 +113,6 @@ const statusLabel: Record<string, string> = {
     flex-shrink: 0;
   }
 
-  .featured-badge {
-    margin-left: auto;
-    font-size: var(--text-xs);
-    font-weight: 600;
-    color: var(--color-accent);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
   .card-title {
     font-size: var(--text-xl);
     font-weight: 700;
@@ -170,5 +151,9 @@ const statusLabel: Record<string, string> = {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     flex-shrink: 0;
+  }
+
+  @media (max-width: 768px) {
+    .card-summary { font-size: var(--text-base); }
   }
 </style>

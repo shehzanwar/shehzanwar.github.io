@@ -1,0 +1,111 @@
+---
+// src/components/charts/PipelineDiagram.astro
+// Signal Harvester stages, from the project README. An ordered list rather than
+// SVG, so the text reflows and reads in order.
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+
+const stages = [
+  { name: 'RSS feeds',          detail: '',                        local: false },
+  { name: 'Extract text',       detail: '',                        local: true },
+  { name: 'Local LLM',          detail: 'urgency tier, sentiment', local: true },
+  { name: 'Cluster duplicates', detail: '',                        local: true },
+  { name: 'Dashboard',          detail: '',                        local: true },
+];
+---
+
+<figure class:list={['chart', 'pipeline', { 'chart--compact': compact }]}>
+  <p class="chart-title">Pipeline stages</p>
+
+  <ol class="stages" role="list">
+    {stages.map((stage) => (
+      <li class:list={['stage', { 'stage--local': stage.local }]}>
+        <span class="stage-name">
+          {stage.name}
+          {stage.detail && <span class="stage-detail">{stage.detail}</span>}
+        </span>
+        <span class="stage-where">{stage.local ? 'Local' : 'Internet'}</span>
+      </li>
+    ))}
+  </ol>
+
+  <figcaption>
+    {compact
+      ? 'Stages marked Local run on local hardware; feeds are fetched from the internet.'
+      : 'Feeds and public social counters are fetched from the internet. Text extraction, the LLM, duplicate clustering and the dashboard run on local hardware.'}
+  </figcaption>
+</figure>
+
+<style>
+  .pipeline { container-type: inline-size; }
+
+  .stages {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .chart--compact .stages { gap: 0.875rem; }
+
+  .stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px dashed var(--color-text-tertiary);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    line-height: 1.35;
+    color: var(--color-text-primary);
+  }
+  .chart--compact .stage { padding: 0.25rem 0.625rem; }
+  .stage--local { border: 1px solid var(--color-secondary-dim); }
+
+  .stage + .stage::before {
+    content: '↓' / '';
+    position: absolute;
+    bottom: 100%;
+    left: 1rem;
+    font-size: var(--text-xs);
+    line-height: 1.25rem;
+    color: var(--color-text-tertiary);
+  }
+  .chart--compact .stage + .stage::before { line-height: 0.875rem; }
+
+  .stage-detail {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--color-text-tertiary);
+  }
+  .chart--compact .stage-detail { display: inline; margin-left: 0.375rem; }
+
+  .stage-where { font-size: var(--text-xs); color: var(--color-text-tertiary); }
+  .stage--local .stage-where { color: var(--color-secondary); }
+
+  @container (min-width: 44rem) {
+    .pipeline:not(.chart--compact) .stages { flex-direction: row; align-items: stretch; }
+    .pipeline:not(.chart--compact) .stage {
+      flex: 1;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .pipeline:not(.chart--compact) .stage + .stage::before {
+      content: '→' / '';
+      bottom: auto;
+      top: 50%;
+      left: auto;
+      right: 100%;
+      width: 1.25rem;
+      text-align: center;
+      transform: translateY(-50%);
+    }
+  }
+</style>

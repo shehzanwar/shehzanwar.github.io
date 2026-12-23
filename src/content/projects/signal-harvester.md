@@ -1,8 +1,8 @@
 ---
 title: "Signal Harvester — Local Intelligence Triage"
 slug: signal-harvester
-summary: "A fully local RSS-to-intelligence pipeline — LLM-driven urgency tiering and target-relative sentiment, domain-agnostic YAML profiles, zero API keys and zero data egress."
-description: "A local-first intelligence triage pipeline: ingests RSS/Atom feeds, runs each item through a locally-hosted LLM (llama.cpp, Qwen3-8B) for T1/T2/T3 urgency tiering and target-relative sentiment scoring, and persists state to SQLite in WAL mode. Domain-agnostic YAML profiles let the same pipeline retarget from OSINT monitoring to any other topic without code changes. A FastAPI backend and React dashboard expose the triaged feed. No external API calls, no API keys, no data leaves the machine."
+summary: "An RSS-to-intelligence pipeline that runs its LLM locally — urgency tiering, target-relative sentiment and domain-agnostic YAML profiles, with no hosted LLM and no API keys."
+description: "A local-first intelligence triage pipeline: ingests RSS/Atom feeds, runs each item through a locally-hosted LLM (llama.cpp, Qwen3-8B) for T1/T2/T3 urgency tiering and target-relative sentiment scoring, and persists state to SQLite in WAL mode. Domain-agnostic YAML profiles let the same pipeline retarget from OSINT monitoring to any other topic without code changes. A FastAPI backend and React dashboard expose the triaged feed. All LLM inference runs on local hardware, with no API keys. Outbound traffic is limited to public feeds, public social counters, and optional Discord or ntfy notifications."
 category: Data Engineering
 stack:
   - Python
@@ -13,7 +13,7 @@ stack:
   - YAML
 repoUrl: https://github.com/shehzanwar/signal-harvester
 featured: true
-order: 1
+order: 2
 coverIcon: lucide:radio-tower
 publishedAt: 2026-04-01
 status: shipped
@@ -25,7 +25,7 @@ Manually monitoring dozens of RSS feeds for genuinely urgent items doesn't scale
 
 ## Approach
 
-Signal Harvester ingests RSS/Atom feeds on a schedule and runs each item through a locally-hosted LLM (llama.cpp serving Qwen3-8B) for two judgments: an urgency tier (T1/T2/T3) and a target-relative sentiment score. Nothing is sent to an external API — inference runs entirely on local hardware.
+Signal Harvester ingests RSS/Atom feeds on a schedule and runs each item through a locally-hosted LLM (llama.cpp serving Qwen3-8B) for two judgments: an urgency tier (T1/T2/T3) and a target-relative sentiment score. Inference runs entirely on local hardware, so no article text goes to a hosted LLM. The pipeline does go online to fetch public feeds and public comment and score counts (Hacker News, Lemmy, Mastodon), and to send Discord or ntfy notifications if you turn them on.
 
 Targeting logic lives in YAML profiles rather than code, so the same pipeline can be repointed from one monitoring domain to an entirely different one by editing a config file, not the source. State is persisted to SQLite in WAL mode, keeping the pipeline resilient to concurrent reads from the dashboard while writes are in progress.
 
@@ -35,4 +35,4 @@ A FastAPI backend serves the triaged feed to a React dashboard, surfacing items 
 
 ## Why It's Built This Way
 
-The constraint that shaped every decision here was zero data egress: no API keys, no external inference calls, no PII or source material leaving the host. That ruled out the usual hosted-LLM shortcut and required getting local inference (quantized model, llama.cpp) fast enough to be usable in a triage loop — the harder but more defensible engineering path for anything privacy- or classification-sensitive.
+The constraint that shaped every decision here was local inference: no API keys and no article text sent to a hosted LLM. That ruled out the usual hosted-LLM shortcut and required getting a quantized model on llama.cpp fast enough to be usable in a triage loop — the harder but more defensible engineering path for anything privacy- or classification-sensitive.

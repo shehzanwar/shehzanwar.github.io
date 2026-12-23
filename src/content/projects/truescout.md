@@ -1,7 +1,7 @@
 ---
 title: "TrueScout — World Cup 2026 Intelligence"
 slug: truescout
-summary: "A World Cup 2026 dashboard: league-adjusted Bayesian player ratings, 100K-run bracket simulations, and a closed, scored track record — 24/32 matches called correctly, avg Brier 0.202."
+summary: "A World Cup 2026 dashboard: league-adjusted Bayesian player ratings, 100K-run bracket simulations, and a closed, scored track record — 24/32 knockout matches called correctly, avg Brier 0.202."
 description: "World Cup 2026 intelligence platform built end-to-end: hierarchical Bayesian player ratings (pure NumPy, no PyMC/NumPyro dependency) with league-adjustment via partial pooling, 100K-run Monte Carlo bracket simulations with calibrated advancement probabilities, and Brier-score self-evaluation against bookmaker odds. Final tournament record: 32 matches graded, 24 correct, average Brier score 0.202 — a 19.2% improvement over a coin flip."
 category: Predictive Analytics
 stack:
@@ -17,7 +17,7 @@ stack:
 repoUrl: https://github.com/shehzanwar/TrueScout-WC26
 liveUrl: https://truescout.vercel.app
 featured: true
-order: 2
+order: 1
 coverIcon: lucide:radar
 publishedAt: 2026-06-15
 status: archived
@@ -25,7 +25,7 @@ status: archived
 
 ## Problem
 
-Raw football statistics lie. A striker scoring 0.5 goals per 90 minutes in Liga MX and one scoring the same in the Bundesliga are not the same player — yet naive aggregations treat them identically. At the World Cup, where 32 squads arrive from wildly different competitive environments, this gap between raw numbers and true quality is especially wide.
+Raw football statistics lie. A striker scoring 0.5 goals per 90 minutes in Liga MX and one scoring the same in the Bundesliga are not the same player — yet naive aggregations treat them identically. In the World Cup knockout rounds, 32 squads from wildly different competitive environments meet, and this gap between raw numbers and true quality is especially wide.
 
 TrueScout was built to close that gap: ingest data across all qualifying leagues, adjust for competitive context, and produce ratings that support honest comparisons across confederations.
 
@@ -42,15 +42,15 @@ Ratings are position-scoped (forwards rated on attack contribution, defenders on
 
 Group-stage win probabilities are derived from the player ratings via a lightweight Elo-informed model calibrated on recent international results. From there, 100,000 Monte Carlo simulations are run for the full bracket — each simulation draws from the win-probability distributions, propagates teams through knockout rounds, and records final placement.
 
-The output is a calibrated probability distribution for every team reaching every stage: Round of 16, Quarterfinals, Semifinals, Final, and Champion. These are presented as percentages on the dashboard, not fake certainty.
+The output is a calibrated probability distribution for every team reaching every stage: Round of 32, Round of 16, Quarterfinals, Semifinals, Final, and Champion. These are presented as percentages on the dashboard, not fake certainty.
 
 ## Self-Evaluation — Brier Score vs. Bookmaker Baseline
 
-Prediction systems without honest self-assessment are sports-media content dressed as analytics. TrueScout tracked a running Brier score across all completed matches, compared against the implied probabilities from major betting markets — the sharpest publicly available baseline.
+Prediction systems without honest self-assessment are sports-media content dressed as analytics. TrueScout tracked a running Brier score across all completed matches, compared against the implied probabilities from major betting markets — the sharpest publicly available baseline. Over the 30 matches with bookmaker odds, the market scored better than the model (0.171 against 0.200; lower is better).
 
 ## Final Record
 
-The tournament ended July 19, 2026, and the pipeline is now frozen. Final scored results: **32 matches graded, 24 correct (75%), average Brier score 0.202** — a 19.2% improvement over an uninformed coin-flip baseline. The dashboard reflects the final run and is no longer updating.
+The tournament ended July 19, 2026, and the pipeline is now frozen. Final scored results: **32 matches graded, 24 correct (75%), average Brier score 0.202** — a 19.2% improvement over an uninformed coin-flip baseline. On the 30 matches with bookmaker odds, the model averaged 0.200 against the bookmakers' 0.171, so it beat a coin flip but not the market. The dashboard reflects the final run and is no longer updating.
 
 ## Guardrailed LLM Scouting Narratives
 

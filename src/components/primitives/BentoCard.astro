@@ -7,9 +7,11 @@ interface Props {
   href?: string;
   label?: string;
   class?: string;
+  /** Card holds its own stretched link, so it may react to hover. */
+  interactive?: boolean;
 }
 
-const { colSpan = 4, rowSpan = 1, href, label, class: className } = Astro.props;
+const { colSpan = 4, rowSpan = 1, href, label, class: className, interactive = false } = Astro.props;
 ---
 
 <div
@@ -22,7 +24,7 @@ const { colSpan = 4, rowSpan = 1, href, label, class: className } = Astro.props;
       <slot />
     </a>
   ) : (
-    <div class="bento-inner spotlight-card">
+    <div class:list={['bento-inner', 'spotlight-card', { 'bento-inner--interactive': interactive }]}>
       <slot />
     </div>
   )}
@@ -48,7 +50,6 @@ const { colSpan = 4, rowSpan = 1, href, label, class: className } = Astro.props;
     color: inherit;
     box-shadow: var(--shadow-card);
     overflow: hidden;
-    will-change: transform;
     transition:
       transform      var(--duration-base) var(--ease-out-expo),
       box-shadow     var(--duration-base) var(--ease-out-expo),
@@ -72,8 +73,9 @@ const { colSpan = 4, rowSpan = 1, href, label, class: className } = Astro.props;
     pointer-events: none;
   }
 
-  .bento-inner:hover,
-  .bento-inner:focus-visible {
+  a.bento-inner:hover,
+  a.bento-inner:focus-visible,
+  .bento-inner--interactive:hover {
     transform: translate3d(0, -2px, 0);
     box-shadow:
       var(--shadow-card-hover),
@@ -88,15 +90,10 @@ const { colSpan = 4, rowSpan = 1, href, label, class: className } = Astro.props;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .bento-inner {
-      will-change: auto;
-      transition: opacity var(--duration-fast) var(--ease-out-expo);
-    }
-    .bento-inner:hover,
-    .bento-inner:focus-visible {
-      transform: none;
-      opacity: 0.85;
-    }
+    .bento-inner { transition: none; }
+    a.bento-inner:hover,
+    a.bento-inner:focus-visible,
+    .bento-inner--interactive:hover { transform: none; }
   }
 
   /* Clamp span on medium screens */

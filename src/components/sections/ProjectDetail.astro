@@ -3,6 +3,8 @@
 import type { CollectionEntry } from 'astro:content';
 import { Icon } from 'astro-icon/components';
 import { formatDate } from '../../lib/format';
+import { statusLabel } from '../../lib/projects';
+import ProjectVisual from '../charts/ProjectVisual.astro';
 
 interface Props {
   entry: CollectionEntry<'projects'>;
@@ -10,11 +12,6 @@ interface Props {
 
 const { entry } = Astro.props;
 
-const statusLabel: Record<string, string> = {
-  shipped: 'Shipped',
-  'in-progress': 'In progress',
-  archived: 'Archived',
-};
 ---
 
 <header class="project-header">
@@ -25,7 +22,7 @@ const statusLabel: Record<string, string> = {
       </span>
     )}
     <span class={`status-badge status-badge--${entry.data.status}`}>
-      {statusLabel[entry.data.status] ?? entry.data.status}
+      {statusLabel[entry.data.status]}
     </span>
     <time class="project-date">{formatDate(entry.data.publishedAt)}</time>
   </div>
@@ -34,28 +31,9 @@ const statusLabel: Record<string, string> = {
 </header>
 
 <div class="project-body">
-  <!-- Rendered markdown content injected by the page -->
-  <div class="project-content prose">
-    <slot />
-  </div>
-
   <aside class="project-sidebar">
-    <div class="sidebar-block">
-      <h2 class="sidebar-label">Stack</h2>
-      <div class="sidebar-chips">
-        {entry.data.stack.map(s => <span class="chip">{s}</span>)}
-      </div>
-    </div>
-
-    <div class="sidebar-block">
-      <h2 class="sidebar-label">Category</h2>
-      <span class="sidebar-value">
-        {entry.data.category}
-      </span>
-    </div>
-
     {(entry.data.repoUrl || entry.data.liveUrl) && (
-      <div class="sidebar-block">
+      <div class="sidebar-block sidebar-block--links">
         <h2 class="sidebar-label">Links</h2>
         <div class="sidebar-links">
           {entry.data.repoUrl && (
@@ -75,7 +53,30 @@ const statusLabel: Record<string, string> = {
         </div>
       </div>
     )}
+
+    <div class="sidebar-block">
+      <h2 class="sidebar-label">Stack</h2>
+      <div class="sidebar-chips">
+        {entry.data.stack.map(s => <span class="chip">{s}</span>)}
+      </div>
+    </div>
+
+    <div class="sidebar-block">
+      <h2 class="sidebar-label">Category</h2>
+      <span class="sidebar-value">
+        {entry.data.category}
+      </span>
+    </div>
   </aside>
+
+  <div class="project-visual">
+    <ProjectVisual slug={entry.data.slug} />
+  </div>
+
+  <!-- Rendered markdown content injected by the page -->
+  <div class="project-content prose">
+    <slot />
+  </div>
 </div>
 
 <style>
@@ -103,6 +104,7 @@ const statusLabel: Record<string, string> = {
     font-size: var(--text-xs);
     color: var(--color-text-tertiary);
     margin-left: auto;
+    font-variant-numeric: tabular-nums;
   }
 
   .project-title {
@@ -123,15 +125,21 @@ const statusLabel: Record<string, string> = {
 
   .project-body {
     display: grid;
-    grid-template-columns: 1fr 18rem;
-    gap: 4rem;
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    grid-template-rows: auto 1fr;
+    column-gap: 4rem;
     align-items: start;
   }
+
+  .project-visual { grid-column: 1; grid-row: 1; min-width: 0; margin-bottom: 3rem; }
+  .project-content { grid-column: 1; grid-row: 2; min-width: 0; }
 
   .project-sidebar {
     display: flex;
     flex-direction: column;
     gap: 2rem;
+    grid-column: 2;
+    grid-row: 1 / span 2;
     position: sticky;
     top: 5rem;
   }
@@ -167,8 +175,19 @@ const statusLabel: Record<string, string> = {
 
   .sidebar-link:hover { color: var(--color-accent-hover); }
 
-  @media (max-width: 900px) {
-    .project-body { grid-template-columns: 1fr; gap: 2.5rem; }
-    .project-sidebar { position: static; }
+  /* Narrow: links sit under the summary; stack and category follow the text */
+  @media (max-width: 899.98px) {
+    .project-header { margin-bottom: 1.5rem; }
+    .project-body { display: flex; flex-direction: column; align-items: stretch; }
+    .project-sidebar { display: contents; }
+    .sidebar-block { order: 4; margin-top: 2rem; }
+    .sidebar-block--links { order: 1; margin: 0 0 2rem; }
+    .project-visual { order: 2; margin-bottom: 2.5rem; }
+    .project-content { order: 3; }
+    .sidebar-links { flex-direction: row; flex-wrap: wrap; column-gap: 1.5rem; }
+  }
+
+  @media (max-width: 768px) {
+    .sidebar-link { min-height: 2.75rem; }
   }
 </style>

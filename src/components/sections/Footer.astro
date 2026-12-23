@@ -1,6 +1,11 @@
 ---
 // src/components/sections/Footer.astro
+import { getEntry } from 'astro:content';
+
 const year = new Date().getFullYear();
+const siteMeta = await getEntry('siteMeta', 'index');
+const email = siteMeta?.data.email;
+const socials = siteMeta?.data.socials ?? {};
 
 const footerLinks = [
   { label: 'About',      href: '/about'      },
@@ -8,10 +13,49 @@ const footerLinks = [
   { label: 'Experience', href: '/experience' },
   { label: 'Contact',    href: '/contact'    },
 ];
+
+const contactLinks = [
+  { label: 'Email',    href: email && `mailto:${email}`, external: false },
+  { label: 'GitHub',   href: socials['github'],          external: true  },
+  { label: 'LinkedIn', href: socials['linkedin'],        external: true  },
+].filter((link) => link.href);
 ---
 
-<footer style="border-top: 1px solid rgba(255,255,255,0.07); background-color: var(--color-background);">
-  <div style="
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span class="footer-copy">&copy; {year} Shehzad Anwar</span>
+
+    <nav aria-label="Footer navigation">
+      <ul class="footer-list">
+        {footerLinks.map(({ label, href }) => (
+          <li><a class="footer-link" href={href}>{label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <ul class="footer-list" aria-label="Contact links">
+      {contactLinks.map(({ label, href, external }) => (
+        <li>
+          <a
+            class="footer-link"
+            href={href}
+            {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          >
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--color-border-subtle);
+    background-color: var(--color-background);
+  }
+
+  .footer-inner {
     max-width: 1200px;
     margin: 0 auto;
     padding: 2rem 1.5rem;
@@ -20,34 +64,36 @@ const footerLinks = [
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-  ">
-    <span style="font-size: var(--text-sm); color: var(--color-text-tertiary);">
-      &copy; {year} Shehzad Anwar. Built with precision.
-    </span>
+  }
 
-    <nav aria-label="Footer navigation">
-      <ul style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0.125rem;">
-        {footerLinks.map(({ label, href }) => (
-          <li>
-            <a
-              href={href}
-              style="
-                display: block;
-                padding: 0.25rem 0.625rem;
-                border-radius: var(--radius-sm);
-                font-size: var(--text-sm);
-                color: var(--color-text-tertiary);
-                text-decoration: none;
-                transition: color var(--duration-fast) var(--ease-out-expo);
-              "
-              onmouseover="this.style.color='var(--color-text-primary)'"
-              onmouseout="this.style.color='var(--color-text-tertiary)'"
-            >
-              {label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  </div>
-</footer>
+  .footer-copy {
+    font-size: var(--text-sm);
+    color: var(--color-text-tertiary);
+  }
+
+  .footer-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    color: var(--color-text-tertiary);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out-expo);
+  }
+  .footer-link:hover,
+  .footer-link:focus-visible { color: var(--color-text-primary); }
+
+  @media (max-width: 768px) {
+    .footer-link { min-height: 2.75rem; min-width: 2.75rem; }
+  }
+</style>

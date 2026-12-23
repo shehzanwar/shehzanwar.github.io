@@ -1,0 +1,203 @@
+---
+// src/components/charts/BrierTrend.astro
+// Cumulative average Brier score by match. Lines are a stretched SVG; all text
+// is HTML positioned by percentage, so it stays at 12px at every width.
+import DataTable from './DataTable.astro';
+import data from '../../data/truescout-brier.json';
+
+interface Props {
+  compact?: boolean;
+  table?: boolean;
+}
+
+const { compact = false, table = false } = Astro.props;
+
+let modelSum = 0;
+let marketSum = 0;
+let marketCount = 0;
+const series = data.matches.map((match, i) => {
+  modelSum += match.brier_model;
+  if (match.brier_market !== null) {
+    marketSum += match.brier_market;
+    marketCount += 1;
+  }
+  return {
+    model: modelSum / (i + 1),
+    market: marketCount ? marketSum / marketCount : null,
+  };
+});
+
+const COIN = data.summary.coin_flip_brier;
+const MIN = 0.12;
+const MAX = 0.52;
+const count = series.length;
+const heightRem = compact ? 10 : 16;
+
+const xAt = (i: number) => (i / (count - 1)) * 1000;
+const yPct = (v: number) => ((MAX - v) / (MAX - MIN)) * 100;
+
+const toPath = (values: Array<number | null>) =>
+  values
+    .map((v, i) => (v === null ? null : `${xAt(i).toFixed(1)},${(yPct(v) * 10).toFixed(1)}`))
+    .filter(Boolean)
+    .join(' ');
+
+const last = series[count - 1]!;
+const modelEnd = last.model.toFixed(3);
+const marketEnd = (last.market ?? 0).toFixed(3);
+const coinEnd = COIN.toFixed(3);
+
+// End labels, top to bottom; push apart any that would overlap.
+const minGapPct = (1.0625 / heightRem) * 100;
+const labels = [
+  { key: 'coin',   text: `Coin flip ${coinEnd}`,    value: COIN },
+  { key: 'model',  text: `Model ${modelEnd}`,       value: last.model },
+  { key: 'market', text: `Bookmakers ${marketEnd}`, value: last.market ?? 0 },
+].sort((a, b) => b.value - a.value);
+
+let previous = -Infinity;
+const placed = labels.map((label) => {
+  const top = Math.max(yPct(label.value), previous + minGapPct);
+  previous = top;
+  return { ...label, top, dot: yPct(label.value) };
+});
+
+const ticks = compact ? [] : [0.5, 0.4, 0.3, 0.2];
+
+const ariaLabel =
+  `Line chart of the average Brier score so far across ${count} knockout matches, where lower is better: ` +
+  `the model ends at ${modelEnd}, below the ${coinEnd} coin-flip line, and the bookmakers end at ${marketEnd} ` +
+  `over the ${data.summary.n_with_market} matches that had odds.`;
+
+const rows = data.matches.map((m, i) => [
+  i + 1,
+  m.round,
+  `${m.home} v ${m.away}`,
+  m.brier_model.toFixed(3),
+  m.brier_market === null ? 'No odds' : m.brier_market.toFixed(3),
+  series[i]!.model.toFixed(3),
+  series[i]!.market?.toFixed(3) ?? 'No odds',
+]);
+---
+
+<figure class:list={['chart', 'brier', { 'chart--compact': compact }]}>
+  <p class="chart-title">Average Brier score so far <span>(lower is better)</span></p>
+
+  <div class="brier-grid" style={`--plot-h: ${heightRem}rem;`}>
+    {!compact && (
+      <div class="brier-ticks" aria-hidden="true">
+        {ticks.map((t) => <span style={`top: ${yPct(t)}%;`}>{t.toFixed(1)}</span>)}
+      </div>
+    )}
+
+    <div class="brier-plot">
+      <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" role="img" aria-label={ariaLabel}>
+        {ticks.map((t) => (
+          <line class="grid" x1="0" x2="1000" y1={yPct(t) * 10} y2={yPct(t) * 10} />
+        ))}
+        <line class="coin" x1="0" x2="1000" y1={yPct(COIN) * 10} y2={yPct(COIN) * 10} />
+        <polyline class="market" points={toPath(series.map((s) => s.market))} />
+        <polyline class="model" points={toPath(series.map((s) => s.model))} />
+      </svg>
+      {placed.filter((l) => l.key !== 'coin').map((l) => (
+        <span class={`brier-dot is-${l.key}`} style={`top: ${l.dot}%;`} aria-hidden="true" />
+      ))}
+    </div>
+
+    <div class="brier-labels" aria-hidden="true">
+      {placed.map((l) => <span class={`is-${l.key}`} style={`top: ${l.top}%;`}>{l.text}</span>)}
+    </div>
+
+    <div class="brier-x" aria-hidden="true">
+      <span>Match 1</span>
+      <span>Match {count}</span>
+    </div>
+  </div>
+
+  <figcaption>
+    <slot>
+      {compact
+        ? 'Model solid, bookmakers dashed, coin flip dotted.'
+        : `Average after each of ${count} knockout matches. The model (solid) ends at ${modelEnd}; bookmakers (dashed) end at ${marketEnd} over the ${data.summary.n_with_market} matches with odds. The dotted line is a coin flip.`}
+    </slot>
+  </figcaption>
+</figure>
+
+{table && (
+  <DataTable
+    caption="Brier score by match, with running averages (lower is better)"
+    columns={['Match', 'Round', 'Teams', 'Model', 'Bookmakers', 'Model average', 'Bookmaker average']}
+    rows={rows}
+  />
+)}
+
+<style>
+  .brier { display: flex; flex-direction: column; }
+
+  .brier-grid {
+    flex: 1 0 auto;
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr) 7.25rem;
+    grid-template-rows: minmax(var(--plot-h), 1fr) auto;
+    column-gap: 0.5rem;
+    padding-top: 0.5rem;
+    font-size: var(--text-xs);
+    line-height: 1rem;
+  }
+  .chart--compact .brier-grid { grid-template-columns: minmax(0, 1fr) 7.25rem; }
+
+  .brier-ticks, .brier-plot, .brier-labels { position: relative; }
+
+  .brier-ticks span,
+  .brier-labels span {
+    position: absolute;
+    transform: translateY(-50%);
+    white-space: nowrap;
+  }
+  .brier-ticks span { right: 0; color: var(--color-text-tertiary); }
+  .brier-labels span { left: 0; font-weight: 600; }
+
+  .brier-plot svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .brier-plot line,
+  .brier-plot polyline {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: round;
+  }
+  .grid   { stroke: var(--color-border-subtle); stroke-width: 1; }
+  .coin   { stroke: var(--color-text-tertiary); stroke-width: 2; stroke-dasharray: 2 4; }
+  .model  { stroke: var(--color-secondary); stroke-width: 2.5; stroke-linecap: round; }
+  .market { stroke: var(--color-tertiary); stroke-width: 2; stroke-dasharray: 8 5; }
+
+  .brier-dot {
+    position: absolute;
+    right: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    transform: translate(50%, -50%);
+  }
+  .brier-dot.is-model  { background: var(--color-secondary); }
+  .brier-dot.is-market { background: var(--color-tertiary); }
+
+  .brier-labels .is-model  { color: var(--color-secondary); }
+  .brier-labels .is-market { color: var(--color-tertiary); }
+  .brier-labels .is-coin   { color: var(--color-text-tertiary); }
+
+  .brier-x {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.5rem;
+    color: var(--color-text-tertiary);
+  }
+  .chart--compact .brier-x { grid-column: 1; }
+</style>

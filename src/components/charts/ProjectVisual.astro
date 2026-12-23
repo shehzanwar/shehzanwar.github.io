@@ -1,0 +1,51 @@
+---
+// src/components/charts/ProjectVisual.astro
+// Maps a project slug to its chart. Unknown slugs render nothing.
+// Full (non-compact) data charts also get a table of their values.
+import BrierTrend from './BrierTrend.astro';
+import MatchResults from './MatchResults.astro';
+import PValueHistogram from './PValueHistogram.astro';
+import MetricBars from './MetricBars.astro';
+import PipelineDiagram from './PipelineDiagram.astro';
+
+interface Props {
+  slug: string;
+  compact?: boolean;
+}
+
+const { slug, compact = false } = Astro.props;
+const table = !compact;
+---
+
+{slug === 'truescout' && (compact ? <MatchResults /> : <BrierTrend table={table} />)}
+{slug === 'signal-harvester' && <PipelineDiagram compact={compact} />}
+{slug === 'geopolitical-stress-commodity-pipeline' && <PValueHistogram compact={compact} table={table} />}
+{slug === 'premier-league-classification' && (
+  <MetricBars
+    compact={compact}
+    table={table}
+    title="Match outcome accuracy"
+    max={100}
+    items={[
+      { label: 'Lasso',                    value: 54.1, display: '54.1%', kind: 'best' },
+      { label: 'XGBoost',                  value: 49.2, display: '49.2%' },
+      { label: 'Class-frequency baseline', value: 44.8, display: '44.8%', kind: 'baseline' },
+    ]}
+    ariaLabel="Bar chart of match outcome accuracy: Lasso 54.1 percent, XGBoost 49.2 percent, and the class-frequency baseline 44.8 percent."
+    caption="Share of Premier League win, draw and loss outcomes predicted correctly. Bars start at zero."
+  />
+)}
+{slug === 'f1-prediction' && (
+  <MetricBars
+    compact={compact}
+    table={table}
+    title="Lap-time prediction R²"
+    max={1}
+    items={[
+      { label: 'Random Forest',          value: 0.863, display: '0.863', kind: 'best' },
+      { label: 'Ridge/Lasso (baseline)', value: 0.791, display: '0.791', kind: 'baseline' },
+    ]}
+    ariaLabel="Bar chart of R-squared for lap-time prediction: Random Forest 0.863 and the Ridge or Lasso baseline 0.791."
+    caption="R² on a scale from 0 to 1, where higher is better. Bars start at zero."
+  />
+)}

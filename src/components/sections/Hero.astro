@@ -1,203 +1,136 @@
 ---
 // src/components/sections/Hero.astro
-// Hero section — Obsidian Precision design system.
-// Left: eyebrow + headline + bio + CTAs. Right: code editor window (decorative).
+// Left: who, claim, actions. Right (below on phones): the scored track record.
 import { getEntry } from 'astro:content';
+import BrierTrend from '../charts/BrierTrend.astro';
+import brier from '../../data/truescout-brier.json';
 
 const siteMeta = await getEntry('siteMeta', 'index');
+const name = siteMeta?.data.name ?? 'Shehzad Anwar';
 const headline = siteMeta?.data.headline ?? 'Machine Learning & Data Analyst';
+
+const { n_correct, n_matches, n_with_market } = brier.summary;
+const scored = brier.matches.filter((m) => m.brier_market !== null);
+const modelOnScored = (scored.reduce((sum, m) => sum + m.brier_model, 0) / scored.length).toFixed(3);
 ---
 
 <section class="hero" aria-labelledby="hero-headline">
-
   <div class="hero-content">
-    <!-- Left: copy -->
     <div class="hero-left">
-      <p class="hero-eyebrow">{headline}</p>
+      <p class="hero-id"><span class="hero-name">{name}</span> <span>{headline}</span></p>
 
       <h1 id="hero-headline" class="hero-headline">
-        Shehzad<br />Anwar
+        I build predictive models, then score them against reality.
       </h1>
 
       <p class="hero-subhead">
-        Building decision-ready analytics products — predictive models,
-        self-running pipelines, and insight surfaces that inform real decisions.
+        Predictive models, self-running pipelines and decision-ready analytics.
         Pursuing an MS in Analytics at Georgia Tech.
       </p>
 
       <div class="hero-ctas">
-        <a href="/projects" class="cta-primary">Explore My Work</a>
-        <a href="/SA_Resume.pdf" target="_blank" rel="noopener noreferrer" class="cta-ghost">
-          Download Resume
+        <a href="/projects" class="cta-primary">See the work</a>
+        <a href="/contact" class="cta-ghost">Contact me</a>
+        <a href="/SA_Resume.pdf" target="_blank" rel="noopener noreferrer" class="cta-resume">
+          Download resume
         </a>
       </div>
+
+      <ul class="hero-facts">
+        <li>U.S. citizen, eligible for security clearance</li>
+        <li>San Francisco Bay Area, open to remote</li>
+        <li>Open to full-time and contract roles</li>
+      </ul>
     </div>
 
-    <!-- Right: code editor window (decorative) -->
-    <div class="hero-right" aria-hidden="true">
-      <div class="terminal">
-        <div class="terminal-bar">
-          <span class="terminal-dot dot-red"></span>
-          <span class="terminal-dot dot-yellow"></span>
-          <span class="terminal-dot dot-green"></span>
-          <span class="terminal-filename">truescout_sim.py</span>
-        </div>
-        <pre class="terminal-body"><code><span class="t-kw">import</span> numpy <span class="t-kw">as</span> np
-<span class="t-kw">from</span> truescout.sim <span class="t-kw">import</span> simulate_bracket, evaluate
-
-<span class="t-cmt"># Hierarchical Bayesian ratings — partial pooling (NumPy, no PyMC)</span>
-<span class="t-kw">def</span> <span class="t-fn">sample_posterior</span>(mu_global, sigma_league, n_leagues):
-    lx <span class="t-op">=</span> np.random.<span class="t-fn">normal</span>(mu_global, sigma_league,
-                          size<span class="t-op">=</span>n_leagues)
-    <span class="t-kw">return</span> lx
-
-probs <span class="t-op">=</span> <span class="t-fn">simulate_bracket</span>(n<span class="t-op">=</span><span class="t-num">100_000</span>)
-brier <span class="t-op">=</span> <span class="t-fn">evaluate</span>(probs, outcomes)
-<span class="t-out">Final: 24/32 correct · Brier: 0.202 · +19.2% vs. coin flip</span></code></pre>
-      </div>
+    <div class="hero-right">
+      <BrierTrend>
+        <a href="/projects/truescout" class="hero-caption-link">
+          TrueScout, World Cup 2026: {n_correct} of {n_matches} knockout matches called correctly
+        </a>
+        <span class="hero-caption-note">
+          Bookmakers are averaged over the {n_with_market} matches with odds; on those the model averaged {modelOnScored}.
+        </span>
+      </BrierTrend>
     </div>
   </div>
 </section>
 
 <style>
-  /* ── Section wrapper ───────────────────────────────────── */
   .hero {
-    position: relative;
-    min-height: calc(100vh - 3.5rem);
-    display: flex;
-    align-items: center;
-    overflow: hidden;
-    padding: 5rem 0;
-    /* Multi-stop radial gradients rendered in float before compositing —
-       eliminates the 8-bit integer stepping that filter:blur produces */
+    padding: 3rem 0 2.5rem;
     background:
       radial-gradient(ellipse 900px 700px at -8% 50%,
-        rgba(192, 193, 255, 0.10) 0%,
-        rgba(192, 193, 255, 0.07) 20%,
+        rgba(192, 193, 255, 0.08) 0%,
         rgba(192, 193, 255, 0.04) 40%,
-        rgba(192, 193, 255, 0.02) 58%,
-        rgba(192, 193, 255, 0.005) 72%,
-        transparent 85%),
-      radial-gradient(ellipse 750px 620px at 108% 78%,
-        rgba(79, 219, 200, 0.08) 0%,
-        rgba(79, 219, 200, 0.05) 22%,
-        rgba(79, 219, 200, 0.025) 44%,
-        rgba(79, 219, 200, 0.007) 64%,
-        transparent 80%);
+        rgba(192, 193, 255, 0.01) 65%,
+        transparent 85%);
   }
 
-  /* Noise grain — dithers residual quantization */
-  .hero::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: 200px 200px;
-    opacity: 0.06;
-    mix-blend-mode: overlay;
-  }
-
-  /* ── Content grid ──────────────────────────────────────── */
   .hero-content {
-    position: relative;
-    z-index: 1;
-    width: 100%;
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 1.5rem;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     gap: 4rem;
     align-items: center;
   }
 
-  /* ── Left column ───────────────────────────────────────── */
-  .hero-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--color-text-tertiary);
+  .hero-id {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.75rem;
+    margin: 0 0 1rem;
+    font-size: var(--text-base);
+    color: var(--color-text-secondary);
+  }
+  .hero-name { color: var(--color-accent); font-weight: 600; }
+
+  .hero-headline {
+    font-size: clamp(2.25rem, 1.2rem + 3.6vw, 4rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    color: var(--color-text-primary);
     margin: 0 0 1.25rem;
   }
 
-  /* Teal glowing dot before eyebrow */
-  .hero-eyebrow::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: var(--color-secondary);
-    box-shadow: 0 0 6px var(--color-secondary), 0 0 12px rgba(79,219,200,0.4);
-    flex-shrink: 0;
-  }
-
-  .hero-headline {
-    font-size: clamp(2.75rem, 5.5vw, 4rem);
-    font-weight: 700;
-    line-height: 1.06;
-    letter-spacing: -0.04em;
-    color: var(--color-text-primary);
-    margin: 0 0 1.5rem;
-  }
-
   .hero-subhead {
-    font-size: 1.0625rem;
-    line-height: 1.75;
+    font-size: var(--text-lg);
+    line-height: var(--leading-relaxed);
     color: var(--color-text-secondary);
     max-width: 46ch;
-    margin: 0 0 2.5rem;
+    margin: 0 0 1.75rem;
   }
 
-  .hero-ctas {
-    display: flex;
-    gap: 1rem;
-    flex-wrap: wrap;
-  }
+  .hero-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
 
-  /* Primary CTA — indigo filled */
-  .cta-primary {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.6875rem 1.375rem;
-    background-color: var(--color-accent);
-    color: var(--color-accent-on);
-    font-size: 0.9375rem;
-    font-weight: 600;
-    border-radius: var(--radius-sm);
-    text-decoration: none;
-    transition:
-      background-color var(--duration-fast) var(--ease-out-expo),
-      box-shadow       var(--duration-fast) var(--ease-out-expo),
-      transform        var(--duration-fast) var(--ease-out-expo);
-  }
-  .cta-primary:hover {
-    background-color: var(--color-accent-hover);
-    box-shadow: 0 0 28px rgba(192, 193, 255, 0.28);
-    transform: translate3d(0, -1px, 0);
-  }
-
-  /* Ghost CTA — bordered */
+  .cta-primary,
   .cta-ghost {
     display: inline-flex;
     align-items: center;
-    padding: 0.6875rem 1.375rem;
-    background-color: transparent;
-    color: var(--color-text-secondary);
-    font-size: 0.9375rem;
-    font-weight: 500;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.375rem;
     border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
     text-decoration: none;
-    border: 1px solid var(--color-border);
     transition:
-      color         var(--duration-fast) var(--ease-out-expo),
-      border-color  var(--duration-fast) var(--ease-out-expo),
+      color            var(--duration-fast) var(--ease-out-expo),
+      border-color     var(--duration-fast) var(--ease-out-expo),
       background-color var(--duration-fast) var(--ease-out-expo);
+  }
+  .cta-primary {
+    background-color: var(--color-accent);
+    color: var(--color-accent-on);
+    font-weight: 600;
+  }
+  .cta-primary:hover { background-color: var(--color-accent-hover); }
+  .cta-ghost {
+    color: var(--color-text-secondary);
+    font-weight: 500;
+    border: 1px solid var(--color-border);
   }
   .cta-ghost:hover {
     color: var(--color-text-primary);
@@ -205,86 +138,52 @@ brier <span class="t-op">=</span> <span class="t-fn">evaluate</span>(probs, outc
     background-color: var(--color-surface-elevated);
   }
 
-  /* ── Code editor ───────────────────────────────────────── */
-  .terminal {
-    background-color: #0d0d15;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    box-shadow:
-      0 32px 80px rgba(0, 0, 0, 0.5),
-      0 1px 0 rgba(255, 255, 255, 0.06) inset;
-  }
-
-  .terminal-bar {
-    display: flex;
+  /* The nav carries the resume button from 768px up */
+  .cta-resume {
+    display: none;
     align-items: center;
-    gap: 0.375rem;
-    padding: 0.625rem 1rem;
-    background-color: var(--color-surface-elevated);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    min-height: 2.75rem;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-accent);
+    text-underline-offset: 3px;
   }
 
-  .terminal-dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-  .dot-red    { background: #ff5f57; }
-  .dot-yellow { background: #febc2e; }
-  .dot-green  { background: #28c840; }
-
-  .terminal-filename {
-    font-size: 0.6875rem;
+  .hero-facts {
+    list-style: none;
+    margin: 1.75rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: var(--text-sm);
     color: var(--color-text-tertiary);
-    font-family: var(--font-mono);
-    letter-spacing: 0.02em;
-    margin-left: auto;
-    margin-right: auto;
   }
 
-  .terminal-body {
-    margin: 0;
-    padding: 1.25rem 1.5rem 1.5rem;
-    font-size: 0.8125rem;
-    font-family: var(--font-mono);
-    line-height: 1.7;
-    color: var(--color-text-secondary);
-    overflow-x: auto;
-    white-space: pre;
-    tab-size: 4;
+  .hero-right { min-width: 0; }
+
+  .hero-caption-link {
+    display: block;
+    color: var(--color-accent);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-underline-offset: 3px;
   }
+  .hero-caption-link:hover { color: var(--color-accent-hover); }
+  .hero-caption-note { display: block; margin-top: 0.25rem; }
 
-  .terminal-body code { font-family: inherit; }
-
-  /* Syntax tokens */
-  .t-kw  { color: var(--color-accent); }
-  .t-fn  { color: var(--color-accent-dim); }
-  .t-str { color: var(--color-secondary); }
-  .t-num { color: var(--color-tertiary); }
-  .t-op  { color: var(--color-text-tertiary); }
-  .t-cmt { color: #5c5b6e; font-style: italic; }
-  .t-out { color: var(--color-secondary); display: block; }
-
-  /* ── Responsive ────────────────────────────────────────── */
   @media (max-width: 960px) {
-    .hero {
-      min-height: auto;
-      padding: 4rem 0;
-    }
-    .hero-content {
-      grid-template-columns: 1fr;
-      gap: 2.5rem;
-    }
-    .hero-right { max-width: 520px; }
-    .hero-headline { font-size: 2.625rem; }
+    .hero-content { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+    .hero-right { max-width: 40rem; }
   }
 
-  @media (max-width: 640px) {
-    .hero { padding: 3rem 0; }
-    .hero-headline { font-size: 2.125rem; }
-    .hero-ctas { flex-direction: column; align-items: flex-start; }
-    .hero-right { display: none; }
+  @media (max-width: 767.98px) {
+    .hero { padding: 2rem 0; }
+    .cta-resume { display: inline-flex; }
+  }
+
+  @media (max-width: 768px) {
+    .hero-caption-link { padding: 0.75rem 0; }
+    .hero-facts { font-size: var(--text-base); gap: 0.5rem; }
   }
 </style>

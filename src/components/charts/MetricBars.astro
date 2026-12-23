@@ -1,0 +1,68 @@
+---
+// src/components/charts/MetricBars.astro
+// Horizontal bars starting at zero. The SVG has no viewBox, so text never scales.
+import DataTable from './DataTable.astro';
+
+interface Props {
+  title: string;
+  caption: string;
+  ariaLabel: string;
+  max: number;
+  items: Array<{ label: string; value: number; display: string; kind?: 'best' | 'baseline' }>;
+  compact?: boolean;
+  table?: boolean;
+}
+
+const { title, caption, ariaLabel, max, items, compact = false, table = false } = Astro.props;
+const ROW = 44;
+---
+
+<figure class:list={['chart', { 'chart--compact': compact }]}>
+  <p class="chart-title">{title}</p>
+
+  <svg width="100%" height={items.length * ROW} role="img" aria-label={ariaLabel}>
+    {items.map((item, i) => (
+      <g>
+        <text class="label" x="0" y={i * ROW + 18}>{item.label}</text>
+        <text class="value" x="100%" y={i * ROW + 18} text-anchor="end">{item.display}</text>
+        <rect class="track" x="0" y={i * ROW + 26} width="100%" height="10" rx="2" />
+        <rect
+          class:list={['bar', item.kind && `bar--${item.kind}`]}
+          x="0"
+          y={i * ROW + 26}
+          width={`${(item.value / max) * 100}%`}
+          height="10"
+          rx="2"
+        />
+      </g>
+    ))}
+  </svg>
+
+  <figcaption>{caption}</figcaption>
+</figure>
+
+{table && (
+  <DataTable
+    caption={title}
+    columns={['Model', 'Value']}
+    rows={items.map((item) => [item.label, item.display])}
+  />
+)}
+
+<style>
+  svg { display: block; overflow: visible; }
+
+  text { font-size: var(--text-sm); }
+  .label { fill: var(--color-text-secondary); }
+  .value { fill: var(--color-text-primary); font-weight: 600; }
+
+  .track { fill: var(--color-surface-high); }
+  .bar { fill: var(--color-text-tertiary); }
+  .bar--best { fill: var(--color-secondary); }
+  .bar--baseline {
+    fill: none;
+    stroke: var(--color-text-tertiary);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 3;
+  }
+</style>

@@ -1,9 +1,6 @@
 ---
 // src/pages/about.astro
 import PageLayout from '../layouts/PageLayout.astro';
-import ExperienceList from '../components/sections/ExperienceList.astro';
-import SkillsGrid from '../components/sections/SkillsGrid.astro';
-import { getCollection } from 'astro:content';
 import { buildMeta } from '../lib/seo';
 
 const meta = buildMeta({
@@ -11,25 +8,13 @@ const meta = buildMeta({
   description:
     'Machine Learning & Data Analyst based in the San Francisco Bay Area. MS Analytics candidate at Georgia Tech, specializing in statistical learning, Bayesian modeling, and data engineering.',
 });
-
-const [experienceEntries, skillEntries] = await Promise.all([
-  getCollection('experience'),
-  getCollection('skills'),
-]);
-
-const experience = experienceEntries
-  .sort((a, b) => b.data.start.getTime() - a.data.start.getTime());
-
-const skills = skillEntries
-  .sort((a, b) => a.data.title.localeCompare(b.data.title));
 ---
 
 <PageLayout meta={meta}>
   <div class="page-section">
-    <!-- Intro -->
     <section class="about-intro" aria-labelledby="about-heading">
       <h1 id="about-heading" class="about-heading">About</h1>
-      <p class="about-lead">
+      <p class="about-body">
         I'm a Machine Learning &amp; Data Analyst based in the San Francisco Bay Area,
         pursuing a Master of Science in Analytics at Georgia Tech (expected 2027).
         I graduated cum laude from Arizona State University with a BS in Computer
@@ -55,31 +40,18 @@ const skills = skillEntries
         applied projects spanning classification, regression, Bayesian rating
         systems, and locally-run LLM inference for privacy-sensitive triage.
       </p>
-    </section>
 
-    <!-- Experience -->
-    <section class="about-section reveal-on-scroll" aria-labelledby="experience-heading">
-      <h2 id="experience-heading" class="section-title" style="margin-bottom: 2rem;">
-        Experience
-      </h2>
-      <ExperienceList entries={experience} />
-    </section>
-
-    <!-- Skills -->
-    <section class="about-section reveal-on-scroll" aria-labelledby="skills-heading">
-      <h2 id="skills-heading" class="section-title" style="margin-bottom: 1.5rem;">
-        Skills
-      </h2>
-      <SkillsGrid skills={skills} />
+      <nav class="about-links" aria-label="More about my work">
+        <a href="/experience">Experience</a>
+        <a href="/projects">Projects</a>
+        <a href="/contact">Contact</a>
+      </nav>
     </section>
   </div>
 </PageLayout>
 
 <style>
-  .about-intro {
-    max-width: 68ch;
-    margin-bottom: 5rem;
-  }
+  .about-intro { max-width: 68ch; }
 
   .about-heading {
     font-size: var(--text-4xl);
@@ -89,24 +61,32 @@ const skills = skillEntries
     margin-bottom: 1.5rem;
   }
 
-  .about-lead {
-    font-size: var(--text-xl);
+  .about-body {
+    font-size: var(--text-lg);
     line-height: var(--leading-relaxed);
     color: var(--color-text-secondary);
-    margin-bottom: 1rem;
+    margin-bottom: 1.5rem;
   }
 
-  .about-body {
-    font-size: var(--text-base);
-    line-height: var(--leading-relaxed);
-    color: var(--color-text-tertiary);
+  .about-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin-top: 2.5rem;
   }
 
-  .about-section {
-    margin-bottom: 5rem;
+  .about-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    color: var(--color-accent);
+    font-weight: 500;
+    text-underline-offset: 3px;
   }
+  .about-links a:hover { color: var(--color-accent-hover); }
 
-  .about-section:last-child {
-    margin-bottom: 0;
+  @media (max-width: 768px) {
+    .about-body { font-size: var(--text-base); }
   }
 </style>

@@ -1,7 +1,7 @@
 ---
 name: Obsidian Precision
 colors:
-  surface: '#13131b'
+  surface: '#1b1b23'
   surface-dim: '#13131b'
   surface-bright: '#393841'
   surface-container-lowest: '#0d0d15'
@@ -17,7 +17,7 @@ colors:
   outline-variant: '#464554'
   surface-tint: '#c0c1ff'
   primary: '#c0c1ff'
-  on-primary: '#1000a9'
+  on-primary: '#0d0096'
   primary-container: '#8083ff'
   on-primary-container: '#0d0096'
   inverse-primary: '#494bd6'
@@ -51,54 +51,55 @@ colors:
 typography:
   display:
     fontFamily: Geist
-    fontSize: 64px
+    fontSize: clamp(2.25rem, 1.2rem + 3.6vw, 4rem)
     fontWeight: '700'
-    lineHeight: '1.1'
-    letterSpacing: -0.04em
+    lineHeight: '1.08'
+    letterSpacing: -0.03em
   headline-lg:
     fontFamily: Geist
-    fontSize: 32px
-    fontWeight: '600'
-    lineHeight: '1.2'
-    letterSpacing: -0.02em
-  headline-lg-mobile:
-    fontFamily: Geist
-    fontSize: 24px
-    fontWeight: '600'
-    lineHeight: '1.2'
+    fontSize: 2.25rem
+    fontWeight: '700'
+    lineHeight: '1.15'
+    letterSpacing: -0.025em
   headline-md:
     fontFamily: Geist
-    fontSize: 20px
-    fontWeight: '500'
-    lineHeight: '1.4'
+    fontSize: 1.5rem
+    fontWeight: '700'
+    letterSpacing: -0.025em
+  title:
+    fontFamily: Geist
+    fontSize: 1.25rem
+    fontWeight: '700'
   body-lg:
     fontFamily: Geist
-    fontSize: 18px
+    fontSize: 1.125rem
     fontWeight: '400'
-    lineHeight: '1.6'
-    letterSpacing: 0.01em
+    lineHeight: '1.75'
   body-md:
     fontFamily: Geist
-    fontSize: 15px
+    fontSize: 1rem
     fontWeight: '400'
-    lineHeight: '1.6'
-  label-caps:
+    lineHeight: '1.75'
+  body-sm:
     fontFamily: Geist
-    fontSize: 12px
+    fontSize: 0.875rem
+    fontWeight: '400'
+    lineHeight: '1.75'
+  label:
+    fontFamily: Geist
+    fontSize: 0.75rem
     fontWeight: '600'
-    lineHeight: '1.0'
-    letterSpacing: 0.1em
   code:
-    fontFamily: jetbrainsMono
-    fontSize: 14px
+    fontFamily: JetBrains Mono
+    fontSize: 0.875rem
     fontWeight: '400'
     lineHeight: '1.5'
 rounded:
-  sm: 0.125rem
-  DEFAULT: 0.25rem
-  md: 0.375rem
-  lg: 0.5rem
-  xl: 0.75rem
+  sm: 0.25rem
+  md: 0.5rem
+  lg: 0.75rem
+  xl: 1rem
+  2xl: 1.5rem
   full: 9999px
 spacing:
   container-max: 1200px
@@ -118,11 +119,11 @@ The style is defined by **High-Contrast Minimalism** and **Technical Glassmorphi
 
 ## Colors
 
-The palette is rooted in a "Deep Dark" aesthetic. The foundation is a rich charcoal (#0A0A0B), providing the maximum possible contrast for the crisp off-white typography (#F5F5F7). 
+The palette is rooted in a "Deep Dark" aesthetic. The foundation is a rich charcoal (#13131b), providing strong contrast for the off-white typography (#e4e1ed). 
 
 - **Primary (Indigo):** Used for primary actions and focused states.
 - **Secondary (Teal):** Used for success indicators, status badges, and technical highlights.
-- **Surface Layers:** Secondary surfaces use a slightly lighter navy-charcoal (#111114) to create depth without sacrificing the dark mood.
+- **Surface Layers:** Secondary surfaces use a slightly lighter navy-charcoal (#1b1b23) to create depth without sacrificing the dark mood.
 - **Accents:** Neon-adjacent hues are used sparingly as 1px "glow" borders or tiny pips of color to signify life and interactivity within a static layout.
 
 ## Typography
@@ -144,8 +145,8 @@ The layout follows a **Fixed-Fluid Hybrid** model. Content is contained within a
 
 Hierarchy is established through **Tonal layering** and **Inner Glows** rather than traditional heavy drop shadows.
 
-1.  **Base (Level 0):** The deepest charcoal (#0A0A0B).
-2.  **Surface (Level 1):** Cards and containers (#111114) with a 1px solid border at 8% white opacity.
+1.  **Base (Level 0):** The deepest charcoal (#13131b).
+2.  **Surface (Level 1):** Cards and containers (#1b1b23) with a 1px solid border (#464554); dividers use white at 7% opacity.
 3.  **Floating (Level 2):** Modals or active cards use a subtle backdrop blur (20px) and a slightly brighter top-border to simulate a light source from above.
 4.  **Interactive Glow:** On hover, primary elements may emit a very faint, diffused indigo outer glow (blur: 40px, opacity: 15%) to indicate focus.
 
@@ -153,12 +154,20 @@ Hierarchy is established through **Tonal layering** and **Inner Glows** rather t
 
 The shape language is **Soft-Geometric**. 
 
-We avoid the "playfulness" of fully rounded pill shapes in favor of a 0.25rem (4px) or 0.5rem (8px) radius. This small roundness softens the brutalism just enough to feel modern and premium, while the sharp corners maintain a high-end, architectural precision. Large cards use the `rounded-lg` (8px) setting, while buttons and chips use the standard `rounded` (4px).
+We avoid the "playfulness" of fully rounded pill shapes in favor of a 0.25rem (4px) or 0.5rem (8px) radius. This small roundness softens the brutalism just enough to feel modern and premium, while the sharp corners maintain a high-end, architectural precision. Large cards use `rounded-md` (8px), while buttons and chips use `rounded-sm` (4px).
+
+## Charts
+
+- Inline SVG and HTML rendered at build time in `src/components/charts/`; no chart library.
+- Each chart is a `<figure>` with a visible caption and a text alternative. On project pages, data charts are followed by a "View data as a table" disclosure.
+- Series differ by line style as well as colour (model solid teal, bookmakers dashed amber, coin flip dotted grey) and are labelled directly.
+- Bars start at zero. Text never scales with the graphic and is at least 12px.
+- Cards use the `compact` variant.
 
 ## Components
 
 ### Buttons
-- **Primary:** Solid indigo background with white text. No shadow, 4px border radius.
+- **Primary:** Solid indigo background with deep indigo (#0d0096) text. No shadow, 4px border radius.
 - **Secondary:** Ghost style. Transparent background with a 1px border (#A1A1AA at 20%). Subtle white text.
 - **Refinement:** All buttons use a 200ms transition on hover, slightly increasing the border opacity or background brightness.
 

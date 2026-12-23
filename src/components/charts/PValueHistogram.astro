@@ -1,0 +1,127 @@
+---
+// src/components/charts/PValueHistogram.astro
+// Distribution of raw p-values. A flat histogram is what "no effect" looks like.
+import DataTable from './DataTable.astro';
+import data from '../../data/granger-pvalues.json';
+
+interface Props {
+  compact?: boolean;
+  table?: boolean;
+}
+
+const { compact = false, table = false } = Astro.props;
+
+const { bins, n_tested, n_below_05 } = data;
+const expected = n_tested / bins.length;
+const MAX = 28;
+const yPct = (v: number) => 100 - (v / MAX) * 100;
+const ticks = [0, 10, 20];
+
+const ariaLabel =
+  `Histogram of ${n_tested} p-values in 20 equal bins from 0 to 1. The bars are roughly flat around the ` +
+  `${expected.toFixed(1)} per bin expected if there were no effect, and the first bin, p below 0.05, holds ${n_below_05} tests.`;
+
+const rows = bins.map((n, i) => [`${(i / 20).toFixed(2)} to ${((i + 1) / 20).toFixed(2)}`, n]);
+---
+
+<figure class:list={['chart', { 'chart--compact': compact }]}>
+  <p class="chart-title">Tests per p-value bin</p>
+
+  <div class="hist-grid">
+    <div class="hist-ticks" aria-hidden="true">
+      {ticks.map((t) => <span style={`top: ${yPct(t)}%;`}>{t}</span>)}
+    </div>
+
+    <svg width="100%" height="100%" role="img" aria-label={ariaLabel}>
+      {bins.map((n, i) => (
+        <rect
+          class={i === 0 ? 'bar bar--first' : 'bar'}
+          x={`${i * 5 + 0.5}%`}
+          y={`${yPct(n)}%`}
+          width="4%"
+          height={`${100 - yPct(n)}%`}
+        />
+      ))}
+      <line class="expected" x1="0" x2="100%" y1={`${yPct(expected)}%`} y2={`${yPct(expected)}%`} />
+    </svg>
+
+    <div class="hist-x" aria-hidden="true">
+      <span>p = 0</span>
+      <span>p = 1</span>
+    </div>
+  </div>
+
+  <ul class="hist-legend">
+    <li><span class="key key--first" aria-hidden="true"></span>First bin, p &lt; 0.05: {n_below_05}</li>
+    <li><span class="key key--expected" aria-hidden="true"></span>Expected with no effect: {expected.toFixed(1)} per bin</li>
+  </ul>
+
+  <figcaption>
+    {n_below_05} of {n_tested} tests fell below 0.05 before correction, about the {Math.round(n_tested * 0.05)}
+    that chance alone predicts; none survived correction.
+  </figcaption>
+</figure>
+
+{table && (
+  <DataTable
+    caption={`Number of tests in each p-value bin (${n_tested} tests)`}
+    columns={['p-value range', 'Tests']}
+    rows={rows}
+  />
+)}
+
+<style>
+  .hist-grid {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    grid-template-rows: 12rem auto;
+    column-gap: 0.5rem;
+    padding-top: 0.5rem;
+    font-size: var(--text-xs);
+    line-height: 1rem;
+    color: var(--color-text-tertiary);
+  }
+  .chart--compact .hist-grid { grid-template-rows: 7rem auto; }
+
+  .hist-ticks { position: relative; }
+  .hist-ticks span { position: absolute; right: 0; transform: translateY(-50%); }
+
+  svg { overflow: visible; border-bottom: 1px solid var(--color-border); }
+
+  .bar { fill: var(--color-text-tertiary); fill-opacity: 0.7; }
+  .bar--first {
+    fill: var(--color-secondary);
+    fill-opacity: 1;
+    stroke: var(--color-text-primary);
+    stroke-width: 1.5;
+  }
+  .expected { stroke: var(--color-text-primary); stroke-width: 1.5; stroke-dasharray: 6 4; }
+
+  .hist-x {
+    grid-column: 2;
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.375rem;
+  }
+
+  .hist-legend {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    font-size: var(--text-xs);
+    color: var(--color-text-secondary);
+  }
+  .hist-legend li { display: inline-flex; align-items: center; gap: 0.375rem; }
+
+  .key { display: inline-block; width: 1rem; }
+  .key--first {
+    height: 0.625rem;
+    width: 0.625rem;
+    background: var(--color-secondary);
+    border: 1px solid var(--color-text-primary);
+  }
+  .key--expected { border-top: 2px dashed var(--color-text-primary); }
+</style>

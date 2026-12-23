@@ -2,26 +2,23 @@
 // Sticky dark glassmorphic nav matching Obsidian Precision design system.
 // Features: flyout dropdown for Projects, "Download Resume" CTA, mobile sheet.
 
-import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { cn } from '../../lib/cn';
 
-// ─── Types ────────────────────────────────────────────────────────
+// ─── Links ────────────────────────────────────────────────────────
 
-type PanelKey = 'Projects';
-
-interface PanelDims {
-  width: number;
-  height: number;
-}
-
-const PANEL_KEYS: readonly PanelKey[] = ['Projects'] as const;
-
-const NAV_LINKS: Array<{ label: string; href: string; panelKey: PanelKey | null }> = [
-  { label: 'About',      href: '/about',      panelKey: null        },
-  { label: 'Projects',   href: '/projects',   panelKey: 'Projects'  },
-  { label: 'Experience', href: '/experience', panelKey: null        },
-  { label: 'Contact',    href: '/contact',    panelKey: null        },
+const NAV_LINKS: Array<{ label: string; href: string; hasPanel?: boolean }> = [
+  { label: 'About',      href: '/about' },
+  { label: 'Projects',   href: '/projects', hasPanel: true },
+  { label: 'Experience', href: '/experience' },
+  { label: 'Contact',    href: '/contact' },
 ];
+
+/** True for the section page itself and anything under it. */
+function isCurrent(pathname: string, href: string) {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  return path === href || path.startsWith(`${href}/`);
+}
 
 // ─── Panel link sub-components ────────────────────────────────────
 
@@ -29,10 +26,8 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
     <p style={{
       margin: '0 0 0.5rem',
-      fontSize: '0.6875rem',
+      fontSize: 'var(--text-xs)',
       fontWeight: 600,
-      letterSpacing: '0.1em',
-      textTransform: 'uppercase',
       color: 'var(--color-text-tertiary)',
     }}>
       {children}
@@ -40,22 +35,15 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
-function PanelLink({ href, title, sub }: { href: string; title: string; sub?: string }) {
+function PanelLink({ href, title, sub, onClick }: { href: string; title: string; sub: string; onClick: () => void }) {
   return (
-    <a
-      href={href}
-      style={{ display: 'block', padding: '0.5rem 0.75rem', borderRadius: 'var(--radius-md)', textDecoration: 'none', color: 'inherit' }}
-      onPointerEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--color-surface-high)'; }}
-      onPointerLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
-    >
+    <a href={href} className="panel-link" onClick={onClick}>
       <span style={{ display: 'block', fontSize: 'var(--text-sm)', fontWeight: 500, color: 'var(--color-text-primary)' }}>
         {title}
       </span>
-      {sub && (
-        <span style={{ display: 'block', marginTop: '0.15rem', fontSize: 'var(--text-xs)', color: 'var(--color-text-tertiary)' }}>
-          {sub}
-        </span>
-      )}
+      <span className="panel-link-sub" style={{ display: 'block', marginTop: '0.15rem', fontSize: 'var(--text-xs)', color: 'var(--color-text-tertiary)' }}>
+        {sub}
+      </span>
     </a>
   );
 }
@@ -66,16 +54,16 @@ interface NavProject {
   category: string;
 }
 
-function ProjectsPanelContent({ navProjects }: { navProjects: NavProject[] }) {
+function ProjectsPanelContent({ navProjects, onNavigate }: { navProjects: NavProject[]; onNavigate: () => void }) {
   return (
     <div style={{ padding: '1.25rem 1.5rem', width: 440, boxSizing: 'border-box' }}>
       <SectionLabel>Featured</SectionLabel>
       {navProjects.map((p) => (
-        <PanelLink key={p.slug} href={`/projects/${p.slug}`} title={p.title} sub={p.category} />
+        <PanelLink key={p.slug} href={`/projects/${p.slug}`} title={p.title} sub={p.category} onClick={onNavigate} />
       ))}
       <div style={{ marginTop: '0.75rem', paddingLeft: '0.75rem' }}>
-        <a href="/projects" style={{ fontSize: 'var(--text-sm)', fontWeight: 500, color: 'var(--color-accent)', textDecoration: 'none' }}>
-          All projects <span aria-hidden="true">→</span>
+        <a href="/projects" onClick={onNavigate} style={{ display: 'inline-flex', alignItems: 'center', minHeight: '2.75rem', fontSize: 'var(--text-sm)', fontWeight: 500, color: 'var(--color-accent)', textDecoration: 'none' }}>
+          All projects <span aria-hidden="true">&nbsp;→</span>
         </a>
       </div>
     </div>
@@ -117,56 +105,59 @@ function HamburgerIcon({ open }: { open: boolean }) {
 
 // ─── Nav component ────────────────────────────────────────────────
 
-export default function Nav({ navProjects }: { navProjects: NavProject[] }) {
-  const [activeKey, setActiveKey] = useState<PanelKey | null>(null);
+export default function Nav({ navProjects, pathname }: { navProjects: NavProject[]; pathname: string }) {
+  const [isPanelOpen, setPanel] = useState(false);
   const [isMobileOpen, setMobile] = useState(false);
-  const [panelDims, setPanelDims] = useState<PanelDims>({ width: 0, height: 0 });
-  const [panelLeft, setPanelLeft] = useState(0);
 
-  const navRef       = useRef<HTMLElement>(null);
-  const itemRefs     = useRef<Partial<Record<PanelKey, HTMLElement>>>({});
-  const contentRefs  = useRef<Partial<Record<PanelKey, HTMLDivElement>>>({});
-  const measuredDims = useRef<Partial<Record<PanelKey, PanelDims>>>({});
-  const roRefs       = useRef<Partial<Record<PanelKey, ResizeObserver>>>({});
+  const projectsRef  = useRef<HTMLDivElement>(null);
+  const toggleRef    = useRef<HTMLButtonElement>(null);
+  const hoverOpened  = useRef(false);
+  const hamburgerRef = useRef<HTMLButtonElement>(null);
+  const closeRef     = useRef<HTMLButtonElement>(null);
+  const sheetRef     = useRef<HTMLDivElement>(null);
+  const wasMobile    = useRef(false);
 
-  const isOpen = activeKey !== null;
-
-  useLayoutEffect(() => {
-    PANEL_KEYS.forEach((key) => {
-      const el = contentRefs.current[key];
-      if (!el) return;
-      measuredDims.current[key] = { width: el.scrollWidth, height: el.scrollHeight };
-      const ro = new ResizeObserver(() => {
-        if (!contentRefs.current[key]) return;
-        const t = contentRefs.current[key]!;
-        measuredDims.current[key] = { width: t.scrollWidth, height: t.scrollHeight };
-      });
-      ro.observe(el);
-      roRefs.current[key] = ro;
-    });
-    return () => { Object.values(roRefs.current).forEach((ro) => ro?.disconnect()); };
-  }, []);
-
-  useEffect(() => {
-    if (!activeKey) return;
-    const dims   = measuredDims.current[activeKey];
-    const itemEl = itemRefs.current[activeKey];
-    const navEl  = navRef.current;
-    if (!dims || !itemEl || !navEl) return;
-    setPanelDims(dims);
-    const navRect  = navEl.getBoundingClientRect();
-    const itemRect = itemEl.getBoundingClientRect();
-    const center   = itemRect.left - navRect.left + itemRect.width / 2;
-    const raw      = center - dims.width / 2;
-    setPanelLeft(Math.max(0, Math.min(raw, navRect.width - dims.width)));
-  }, [activeKey]);
+  const closePanel  = useCallback(() => setPanel(false), []);
+  const closeMobile = useCallback(() => setMobile(false), []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { setActiveKey(null); setMobile(false); }
+      if (e.key !== 'Escape') return;
+      if (projectsRef.current?.contains(document.activeElement)) toggleRef.current?.focus();
+      setPanel(false);
+      setMobile(false);
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (!projectsRef.current?.contains(e.target as Node)) setPanel(false);
     };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, []);
+
+  // Mobile sheet: focus the close button on open, the hamburger on close
+  useEffect(() => {
+    if (isMobileOpen) closeRef.current?.focus({ preventScroll: true });
+    else if (wasMobile.current) hamburgerRef.current?.focus({ preventScroll: true });
+    wasMobile.current = isMobileOpen;
+  }, [isMobileOpen]);
+
+  const trapFocus = useCallback((e: React.KeyboardEvent) => {
+    if (e.key !== 'Tab') return;
+    const focusable = sheetRef.current?.querySelectorAll<HTMLElement>('a[href], button');
+    const first = focusable?.[0];
+    const last = focusable?.[focusable.length - 1];
+    if (!first || !last) return;
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
   }, []);
 
   useEffect(() => {
@@ -176,10 +167,21 @@ export default function Nav({ navProjects }: { navProjects: NavProject[] }) {
     return () => mq.removeEventListener('change', handler);
   }, []);
 
-  const closeDropdown = useCallback(() => setActiveKey(null), []);
-  const openPanel     = useCallback((key: PanelKey) => setActiveKey(key), []);
-  const toggleMobile  = useCallback(() => setMobile((v) => !v), []);
-  const closeMobile   = useCallback(() => setMobile(false), []);
+  const openOnHover = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse' || isPanelOpen) return;
+    hoverOpened.current = true;
+    setPanel(true);
+  };
+
+  const togglePanel = () => {
+    // A click on the chevron right after hover opened the panel keeps it open
+    if (isPanelOpen && hoverOpened.current) {
+      hoverOpened.current = false;
+      return;
+    }
+    hoverOpened.current = false;
+    setPanel((v) => !v);
+  };
 
   return (
     <>
@@ -191,24 +193,20 @@ export default function Nav({ navProjects }: { navProjects: NavProject[] }) {
         backgroundColor: 'rgba(13, 13, 21, 0.85)',
         backdropFilter: 'blur(16px)',
         WebkitBackdropFilter: 'blur(16px)',
-        borderBottom: '1px solid rgba(255,255,255,0.07)',
+        borderBottom: '1px solid var(--color-border-subtle)',
       }}>
         <nav
-          ref={navRef}
           aria-label="Main navigation"
-          onPointerLeave={closeDropdown}
-          style={{ maxWidth: 1200, margin: '0 auto', padding: '0 1.5rem', position: 'relative' }}
+          onPointerLeave={(e) => { if (e.pointerType === 'mouse') closePanel(); }}
+          onBlur={(e) => {
+            if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) closePanel();
+          }}
+          style={{ maxWidth: 1200, margin: '0 auto', padding: '0 1.5rem' }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '3.5rem' }}>
 
             {/* Wordmark */}
-            <a
-              href="/"
-              aria-label="Shehzad Anwar — home"
-              style={{ color: 'var(--color-text-primary)', textDecoration: 'none', fontWeight: 700, fontSize: '1.25rem', letterSpacing: '-0.04em', flexShrink: 0 }}
-              onPointerEnter={(e) => { e.currentTarget.style.color = 'var(--color-accent)'; }}
-              onPointerLeave={(e) => { e.currentTarget.style.color = 'var(--color-text-primary)'; }}
-            >
+            <a href="/" aria-label="Shehzad Anwar — home" className="nav-wordmark">
               SA.
             </a>
 
@@ -217,38 +215,71 @@ export default function Nav({ navProjects }: { navProjects: NavProject[] }) {
               role="list"
               aria-label="Site sections"
               className={cn('hidden md:flex')}
-              style={{ alignItems: 'center', gap: '0.125rem', flex: 1, justifyContent: 'center' }}
+              style={{ alignItems: 'center', alignSelf: 'stretch', gap: '0.125rem', flex: 1, justifyContent: 'center' }}
             >
-              {NAV_LINKS.map(({ label, href, panelKey }) => (
-                <div key={label} role="listitem">
+              {NAV_LINKS.map(({ label, href, hasPanel }) => (
+                <div
+                  key={label}
+                  role="listitem"
+                  ref={hasPanel ? projectsRef : undefined}
+                  onPointerEnter={hasPanel ? openOnHover : closePanel}
+                  style={{ position: 'relative', display: 'flex', alignItems: 'center', height: '100%' }}
+                >
                   <a
                     href={href}
-                    ref={(el) => { if (panelKey && el) itemRefs.current[panelKey] = el; }}
-                    onPointerEnter={panelKey ? () => openPanel(panelKey) : closeDropdown}
-                    aria-expanded={panelKey ? activeKey === panelKey : undefined}
-                    aria-haspopup={panelKey ? 'true' : undefined}
-                    style={{
-                      display: 'block',
-                      padding: '0.375rem 0.75rem',
-                      borderRadius: 'var(--radius-md)',
-                      fontSize: 'var(--text-sm)',
-                      fontWeight: 400,
-                      color: 'var(--color-text-secondary)',
-                      textDecoration: 'none',
-                      backgroundColor: 'transparent',
-                      transition: `color var(--duration-fast) var(--ease-out-expo), background-color var(--duration-fast) var(--ease-out-expo)`,
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.color = 'var(--color-text-primary)';
-                      e.currentTarget.style.backgroundColor = 'var(--color-surface-high)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.color = 'var(--color-text-secondary)';
-                      e.currentTarget.style.backgroundColor = 'transparent';
-                    }}
+                    className="nav-link"
+                    aria-current={isCurrent(pathname, href) ? 'page' : undefined}
                   >
                     {label}
                   </a>
+
+                  {hasPanel && (
+                    <>
+                      <button
+                        ref={toggleRef}
+                        type="button"
+                        className="nav-toggle"
+                        aria-expanded={isPanelOpen}
+                        aria-controls="projects-panel"
+                        aria-label="Featured projects menu"
+                        onClick={togglePanel}
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: isPanelOpen ? 'rotate(180deg)' : 'none' }}>
+                          <polyline points="6 9 12 15 18 9" />
+                        </svg>
+                      </button>
+
+                      {/* ── Flyout panel ────────────────────────── */}
+                      <div
+                        id="projects-panel"
+                        inert={!isPanelOpen}
+                        style={{
+                          position: 'absolute',
+                          top: '100%',
+                          left: '50%',
+                          width: 'max-content',
+                          transform: 'translateX(-50%)',
+                          display: 'grid',
+                          gridTemplateRows: isPanelOpen ? '1fr' : '0fr',
+                          transition: 'grid-template-rows var(--duration-base) var(--ease-out-expo)',
+                          borderRadius: '0 0 var(--radius-lg) var(--radius-lg)',
+                          boxShadow: isPanelOpen ? 'var(--shadow-card-hover)' : 'none',
+                          zIndex: 40,
+                        }}
+                      >
+                        <div style={{ overflow: 'hidden', minHeight: 0 }}>
+                          <div style={{
+                            backgroundColor: 'var(--color-surface)',
+                            border: '1px solid var(--color-border)',
+                            borderTop: 'none',
+                            borderRadius: '0 0 var(--radius-lg) var(--radius-lg)',
+                          }}>
+                            <ProjectsPanelContent navProjects={navProjects} onNavigate={closePanel} />
+                          </div>
+                        </div>
+                      </div>
+                    </>
+                  )}
                 </div>
               ))}
             </div>
@@ -258,28 +289,7 @@ export default function Nav({ navProjects }: { navProjects: NavProject[] }) {
               href="/SA_Resume.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className={cn('hidden md:inline-flex')}
-              style={{
-                alignItems: 'center',
-                gap: '0.375rem',
-                padding: '0.4375rem 1rem',
-                backgroundColor: 'var(--color-accent)',
-                color: 'var(--color-accent-on)',
-                fontSize: '0.8125rem',
-                fontWeight: 600,
-                borderRadius: 'var(--radius-sm)',
-                textDecoration: 'none',
-                flexShrink: 0,
-                transition: `background-color var(--duration-fast) var(--ease-out-expo), box-shadow var(--duration-fast) var(--ease-out-expo)`,
-              }}
-              onPointerEnter={(e) => {
-                e.currentTarget.style.backgroundColor = 'var(--color-accent-hover)';
-                e.currentTarget.style.boxShadow = '0 0 20px rgba(192,193,255,0.22)';
-              }}
-              onPointerLeave={(e) => {
-                e.currentTarget.style.backgroundColor = 'var(--color-accent)';
-                e.currentTarget.style.boxShadow = 'none';
-              }}
+              className={cn('nav-resume', 'hidden md:inline-flex')}
             >
               <DownloadIcon />
               Download Resume
@@ -287,75 +297,17 @@ export default function Nav({ navProjects }: { navProjects: NavProject[] }) {
 
             {/* Mobile hamburger */}
             <button
+              ref={hamburgerRef}
               type="button"
-              onClick={toggleMobile}
+              onClick={() => setMobile((v) => !v)}
               aria-label={isMobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={isMobileOpen}
               aria-controls="mobile-nav-sheet"
               className={cn('flex md:hidden')}
-              style={{ padding: '0.5rem', border: 'none', background: 'none', borderRadius: 'var(--radius-md)', cursor: 'pointer', color: 'var(--color-text-primary)', alignItems: 'center', justifyContent: 'center' }}
+              style={{ width: '2.75rem', height: '2.75rem', padding: 0, border: 'none', background: 'none', borderRadius: 'var(--radius-md)', cursor: 'pointer', color: 'var(--color-text-primary)', alignItems: 'center', justifyContent: 'center' }}
             >
               <HamburgerIcon open={isMobileOpen} />
             </button>
-          </div>
-
-          {/* ── Flyout dropdown ───────────────────────────────────── */}
-          <div
-            role="region"
-            aria-label="Navigation detail panel"
-            aria-hidden={!isOpen}
-            style={{
-              position: 'absolute',
-              top: '100%',
-              left: 0,
-              right: 0,
-              height: isOpen ? panelDims.height : 0,
-              overflow: 'hidden',
-              transition: `height var(--duration-base) var(--ease-out-expo)`,
-              pointerEvents: isOpen ? 'auto' : 'none',
-              zIndex: 40,
-            }}
-          >
-            <div
-              style={{
-                display: 'inline-block',
-                transform: `translate3d(${panelLeft}px, 0, 0)`,
-                transition: `transform var(--duration-base) var(--ease-out-expo)`,
-                ...(isOpen ? { willChange: 'transform' } : {}),
-              }}
-            >
-              <div style={{
-                position: 'relative',
-                backgroundColor: 'var(--color-surface)',
-                border: '1px solid var(--color-border)',
-                borderTop: 'none',
-                borderRadius: `0 0 var(--radius-lg) var(--radius-lg)`,
-                boxShadow: 'var(--shadow-card-hover)',
-                overflow: 'hidden',
-              }}>
-                {PANEL_KEYS.map((key) => (
-                  <div
-                    key={key}
-                    ref={(el) => { if (el) contentRefs.current[key] = el; }}
-                    aria-hidden={activeKey !== key}
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      opacity: activeKey === key ? 1 : 0,
-                      pointerEvents: activeKey === key ? 'auto' : 'none',
-                      transition: `opacity var(--duration-fast) var(--ease-out-expo)`,
-                    }}
-                  >
-                    <ProjectsPanelContent navProjects={navProjects} />
-                  </div>
-                ))}
-                {/* Sizing ghost */}
-                <div aria-hidden="true" style={{ visibility: 'hidden', pointerEvents: 'none' }}>
-                  <ProjectsPanelContent navProjects={navProjects} />
-                </div>
-              </div>
-            </div>
           </div>
         </nav>
       </header>
@@ -378,6 +330,8 @@ export default function Nav({ navProjects }: { navProjects: NavProject[] }) {
       {/* ── Mobile sheet ─────────────────────────────────────────── */}
       <div
         id="mobile-nav-sheet"
+        ref={sheetRef}
+        onKeyDown={trapFocus}
         role="dialog"
         aria-modal="true"
         aria-label="Navigation menu"
@@ -402,10 +356,11 @@ export default function Nav({ navProjects }: { navProjects: NavProject[] }) {
         {/* Close button */}
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '1.5rem' }}>
           <button
+            ref={closeRef}
             type="button"
             onClick={closeMobile}
             aria-label="Close navigation menu"
-            style={{ padding: '0.5rem', border: 'none', background: 'none', borderRadius: 'var(--radius-md)', cursor: 'pointer', color: 'var(--color-text-primary)' }}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '2.75rem', height: '2.75rem', padding: 0, border: 'none', background: 'none', borderRadius: 'var(--radius-md)', cursor: 'pointer', color: 'var(--color-text-primary)' }}
           >
             <HamburgerIcon open={true} />
           </button>
@@ -414,13 +369,13 @@ export default function Nav({ navProjects }: { navProjects: NavProject[] }) {
         <nav aria-label="Mobile navigation">
           <SheetSection label="Navigation">
             {NAV_LINKS.map(({ label, href }) => (
-              <SheetLink key={label} href={href} onClick={closeMobile} size="base">{label}</SheetLink>
+              <SheetLink key={label} href={href} onClick={closeMobile} primary current={isCurrent(pathname, href)}>{label}</SheetLink>
             ))}
           </SheetSection>
 
           <SheetSection label="Featured Projects">
             {navProjects.map((p) => (
-              <SheetLink key={p.slug} href={`/projects/${p.slug}`} onClick={closeMobile} size="sm">{p.title}</SheetLink>
+              <SheetLink key={p.slug} href={`/projects/${p.slug}`} onClick={closeMobile} current={isCurrent(pathname, `/projects/${p.slug}`)}>{p.title}</SheetLink>
             ))}
           </SheetSection>
 
@@ -435,6 +390,7 @@ export default function Nav({ navProjects }: { navProjects: NavProject[] }) {
                 justifyContent: 'center',
                 gap: '0.375rem',
                 width: '100%',
+                minHeight: '2.75rem',
                 padding: '0.625rem 1rem',
                 backgroundColor: 'var(--color-accent)',
                 color: 'var(--color-accent-on)',
@@ -459,21 +415,19 @@ export default function Nav({ navProjects }: { navProjects: NavProject[] }) {
 function SheetSection({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <section style={{ marginBottom: '1.5rem' }}>
-      <p style={{ margin: '0 0 0.5rem', fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--color-text-tertiary)' }}>
-        {label}
-      </p>
-      <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.125rem' }}>
+      <SectionLabel>{label}</SectionLabel>
+      <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
         {children}
       </ul>
     </section>
   );
 }
 
-function SheetLink({ href, onClick, size, external, children }: {
+function SheetLink({ href, onClick, primary, current, children }: {
   href: string;
   onClick: () => void;
-  size: 'base' | 'sm';
-  external?: boolean;
+  primary?: boolean;
+  current: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -481,18 +435,8 @@ function SheetLink({ href, onClick, size, external, children }: {
       <a
         href={href}
         onClick={onClick}
-        {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-        style={{
-          display: 'block',
-          padding: '0.5rem 0.75rem',
-          borderRadius: 'var(--radius-md)',
-          fontSize: size === 'base' ? 'var(--text-base)' : 'var(--text-sm)',
-          fontWeight: size === 'base' ? 500 : 400,
-          color: size === 'base' ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
-          textDecoration: 'none',
-        }}
-        onPointerEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--color-surface-high)'; }}
-        onPointerLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
+        className={cn('sheet-link', primary && 'sheet-link--primary')}
+        aria-current={current ? 'page' : undefined}
       >
         {children}
       </a>

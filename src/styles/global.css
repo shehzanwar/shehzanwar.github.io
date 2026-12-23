@@ -41,9 +41,9 @@
   --color-danger:   #ffb4ab;
 
   /* ─── Typography ────────────────────────────────────────────── */
-  --font-sans:    'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-sans:    'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   --font-mono:    'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
-  --font-display: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
 
   --text-xs:   0.75rem;
   --text-sm:   0.875rem;
@@ -88,6 +88,8 @@
 @layer base {
   html {
     color-scheme: dark;
+    /* Keep focused and anchored content clear of the sticky nav */
+    scroll-padding-top: 4.5rem;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -158,6 +160,14 @@
 }
 .section-link:hover { color: var(--color-accent-hover); }
 
+@media (max-width: 768px) {
+  .section-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
+
 /* ─── Chips / tags ──────────────────────────────────────────── */
 .chip {
   display: inline-flex;
@@ -219,11 +229,11 @@
   border: 1px solid rgba(255, 183, 131, 0.2);
 }
 
-/* Archived */
+/* Completed (schema value: archived) */
 .status-badge--archived {
-  background-color: rgba(144, 143, 160, 0.1);
-  color: var(--color-text-tertiary);
-  border: 1px solid rgba(144, 143, 160, 0.15);
+  background-color: var(--color-surface-high);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
 }
 
 /* ─── Prose ─────────────────────────────────────────────────── */
@@ -325,7 +335,8 @@
 }
 
 /* ─── Scroll reveal ─────────────────────────────────────────── */
-.reveal-on-scroll {
+/* Hidden state only applies when scripts run (.js is set in BaseLayout) */
+.js .reveal-on-scroll {
   opacity: 0;
   transform: translate3d(0, 16px, 0);
   transition:
@@ -333,15 +344,144 @@
     transform var(--duration-slow) var(--ease-out-expo);
 }
 
-.reveal-on-scroll.is-revealed {
+.js .reveal-on-scroll.is-revealed {
   opacity: 1;
   transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal-on-scroll {
+  .js .reveal-on-scroll {
     opacity: 1;
     transform: none;
     transition: none;
   }
+}
+
+/* ─── Charts ────────────────────────────────────────────────── */
+.chart {
+  margin: 0;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-title {
+  margin: 0 0 0.75rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.chart-title span {
+  font-weight: 400;
+  color: var(--color-text-tertiary);
+}
+
+.chart figcaption {
+  margin-top: 0.75rem;
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--color-text-tertiary);
+}
+
+/* ─── Nav (React island) ────────────────────────────────────── */
+.nav-wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  flex-shrink: 0;
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+.nav-wordmark:hover { color: var(--color-accent); }
+
+.nav-link,
+.nav-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  border: none;
+  background: none;
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition:
+    color            var(--duration-fast) var(--ease-out-expo),
+    background-color var(--duration-fast) var(--ease-out-expo);
+}
+.nav-link {
+  padding: 0 0.75rem;
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+.nav-toggle { width: 1.75rem; padding: 0; }
+.nav-link:hover,
+.nav-toggle:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-high);
+}
+.nav-link[aria-current="page"] {
+  color: var(--color-text-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.5rem;
+}
+
+.nav-resume {
+  align-items: center;
+  gap: 0.375rem;
+  flex-shrink: 0;
+  min-height: 2.25rem;
+  padding: 0 1rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-accent);
+  color: var(--color-accent-on);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-out-expo);
+}
+.nav-resume:hover { background-color: var(--color-accent-hover); }
+
+/* 768px shows the desktop links but still counts as touch-sized */
+@media (max-width: 768px) {
+  .nav-resume { min-height: 2.75rem; }
+  .nav-toggle { width: 2.75rem; }
+}
+
+.panel-link,
+.sheet-link {
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: inherit;
+}
+.panel-link { display: block; padding: 0.5rem 0.75rem; }
+.panel-link:hover,
+.sheet-link:hover { background-color: var(--color-surface-high); }
+.panel-link:hover .panel-link-sub { color: var(--color-text-secondary); }
+
+.sheet-link {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+.sheet-link--primary {
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+.sheet-link[aria-current="page"] {
+  font-weight: 700;
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-high);
+  box-shadow: inset 3px 0 0 var(--color-accent);
 }

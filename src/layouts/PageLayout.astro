@@ -23,7 +23,7 @@ const navProjects = allProjects
 
 <BaseLayout meta={meta} lang={lang}>
   <a href="#main-content" class="skip-link">Skip to content</a>
-  <Nav client:load navProjects={navProjects} />
+  <Nav client:load navProjects={navProjects} pathname={Astro.url.pathname} />
   <main id="main-content">
     <slot />
   </main>

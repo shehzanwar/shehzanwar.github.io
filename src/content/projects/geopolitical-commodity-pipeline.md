@@ -1,8 +1,8 @@
 ---
 title: Does Geopolitical Stress Move Commodity Prices?
 slug: geopolitical-stress-commodity-pipeline
-summary: A 2018–2025 study testing whether geopolitical stress Granger-causes commodity volatility — 480 corrected hypothesis tests, zero significant results, and why that's the right answer.
-description: Built a composite Geopolitical Stress Index from GDELT/CAMEO-coded global events (2018–2025) and tested it against 20-day realized volatility in WTI crude, gold, and wheat using Granger causality with multiple-comparison correction across 480 hypothesis tests. The study found no statistically significant causal relationship — a designed null result consistent with market efficiency operating faster than daily event aggregation can capture.
+summary: "A 2018–2025 study testing whether geopolitical stress Granger-causes commodity volatility: 480 tests specified, 384 produced a result, none significant after correction."
+description: Built a composite Geopolitical Stress Index from GDELT/CAMEO-coded global events (2018–2025) and tested it against 20-day realized volatility in WTI crude, gold, and wheat using Granger causality with multiple-comparison correction. Of 480 specified hypothesis tests, 384 produced a result (the rest were skipped or returned no p-value, many because event categories were too sparse). The study found no statistically significant causal relationship — a designed null result consistent with market efficiency operating faster than daily event aggregation can capture.
 category: Data Engineering
 stack:
   - Python
@@ -24,11 +24,11 @@ Does rising geopolitical stress cause commodity markets to move — or do market
 
 ## Design
 
-Global political events from 2018–2025 were pulled from GDELT and coded using the CAMEO event taxonomy, then aggregated into a composite Geopolitical Stress Index. Commodity price series (WTI crude, gold, wheat) were converted to 20-day realized volatility, a standard measure of near-term market turbulence. Granger causality tests were run between the stress index and each commodity's volatility series across multiple lag windows and event categories, producing 480 individual hypothesis tests. Because running that many tests inflates the false-positive rate, results were corrected for multiple comparisons before any test was called significant.
+Global political events from 2018–2025 were pulled from GDELT and coded using the CAMEO event taxonomy, then aggregated into a composite Geopolitical Stress Index. Commodity price series (WTI crude, gold, wheat) were converted to 20-day realized volatility, a standard measure of near-term market turbulence. Granger causality tests were run between the stress index and each commodity's volatility series across multiple lag windows and event categories, specifying 480 individual hypothesis tests. Of those, 384 produced a result; the rest were skipped or returned no p-value, many because event categories were too sparse. Because running that many tests inflates the false-positive rate, results were corrected for multiple comparisons before any test was called significant.
 
 ## Result
 
-**Zero of 480 tests survived correction.** No statistically significant Granger-causal relationship was found between the geopolitical stress index and commodity volatility at any lag tested.
+**Zero of 384 tests survived correction.** No statistically significant Granger-causal relationship was found between the geopolitical stress index and commodity volatility at any lag tested.
 
 ## Why the Null Result Is the Right Answer
 

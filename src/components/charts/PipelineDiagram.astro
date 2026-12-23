@@ -11,9 +11,9 @@ const { compact = false } = Astro.props;
 const stages = [
   { name: 'RSS feeds',          detail: '',                        local: false },
   { name: 'Extract text',       detail: '',                        local: true },
-  { name: 'Local LLM',          detail: 'urgency tier, sentiment', local: true },
-  { name: 'Cluster duplicates', detail: '',                        local: true },
-  { name: 'Dashboard',          detail: '',                        local: true },
+  { name: 'Local LLM',          detail: 'tier, summary, tone', local: true },
+  { name: 'Group by event',     detail: '',                        local: true },
+  { name: 'Daily edition',      detail: 'public demo',             local: false },
 ];
 ---
 
@@ -34,8 +34,8 @@ const stages = [
 
   <figcaption>
     {compact
-      ? 'Stages marked Local run on local hardware; feeds are fetched from the internet.'
-      : 'Feeds and public social counters are fetched from the internet. Text extraction, the LLM, duplicate clustering and the dashboard run on local hardware.'}
+      ? 'Stages marked Local run on my own PC. The edition is also published as a public demo.'
+      : 'Stages marked Local run on my own PC. Feeds, articles and discussion counts come from the internet, and the edition is published to a local dashboard, a public demo and a private site.'}
   </figcaption>
 </figure>
 

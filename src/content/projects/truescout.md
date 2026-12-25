@@ -60,4 +60,4 @@ Each player profile includes a generated scouting narrative. The LLM generation 
 
 During the tournament, the ETL ran nightly on GitHub Actions across nine sequential steps: data ingestion from multiple sources, validation against expected schemas, league normalization, Bayesian model refit, bracket simulation rerun, output assertion checks (probability sums to 1, Brier score within bounds), database write to DuckDB, and API cache refresh, with soft-fail logic for non-critical data gaps. Zero manual intervention was required for the full tournament run. The pipeline is now disabled and the data is frozen at the final tournament state.
 
-A successor project, TrueScout-UCL, is in active development, applying the same rating and calibration approach to UEFA Champions League play.
+A successor project, TrueScout-PL, is in active development, applying the same rating and calibration approach to the Premier League.

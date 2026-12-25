@@ -55,13 +55,9 @@ const jsonLd = {
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={meta.description} />
 
-    <!-- Fonts: Geist (display/body) + JetBrains Mono (code) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Fonts are self-hosted (@font-face in global.css). Only Geist is preloaded: every first screen
+         uses it, while JetBrains Mono is below the fold on the homepage and absent on some pages. -->
+    <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
 
     <!-- Canonical -->
     <link rel="canonical" href={canonical} />

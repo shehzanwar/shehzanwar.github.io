@@ -28,8 +28,8 @@ const series = data.matches.map((match, i) => {
 });
 
 const COIN = data.summary.coin_flip_brier;
-const MIN = 0.12;
-const MAX = 0.52;
+const MIN = 0.08;
+const MAX = 0.42;
 const count = series.length;
 const heightRem = compact ? 10 : 16;
 
@@ -62,7 +62,7 @@ const placed = labels.map((label) => {
   return { ...label, top, dot: yPct(label.value) };
 });
 
-const ticks = compact ? [] : [0.5, 0.4, 0.3, 0.2];
+const ticks = compact ? [] : [0.4, 0.3, 0.2, 0.1];
 
 const ariaLabel =
   `Line chart of the average Brier score so far across ${count} knockout matches, where lower is better: ` +

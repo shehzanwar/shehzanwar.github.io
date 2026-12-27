@@ -2,7 +2,7 @@
 // src/layouts/PageLayout.astro
 import { getCollection } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
-import Nav from '../components/islands/Nav';
+import Nav from '../components/sections/Nav.astro';
 import Footer from '../components/sections/Footer.astro';
 import type { MetaOutput } from '../lib/seo';
 
@@ -23,7 +23,7 @@ const navProjects = allProjects
 
 <BaseLayout meta={meta} lang={lang}>
   <a href="#main-content" class="skip-link">Skip to content</a>
-  <Nav client:load navProjects={navProjects} pathname={Astro.url.pathname} />
+  <Nav navProjects={navProjects} />
   <main id="main-content">
     <slot />
   </main>

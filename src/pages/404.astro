@@ -1,6 +1,7 @@
 ---
 // src/pages/404.astro
 import PageLayout from '../layouts/PageLayout.astro';
+import { Icon } from 'astro-icon/components';
 import { buildMeta } from '../lib/seo';
 
 const meta = buildMeta({
@@ -16,7 +17,7 @@ const meta = buildMeta({
     <p class="error-body">
       The page you're looking for doesn't exist or has been moved.
     </p>
-    <a href="/" class="error-link">Go home →</a>
+    <a href="/" class="btn btn--primary"><Icon name="lucide:arrow-left" size={14} /> Go home</a>
   </div>
 </PageLayout>
 
@@ -54,31 +55,5 @@ const meta = buildMeta({
     max-width: 44ch;
     line-height: var(--leading-relaxed);
     margin-bottom: 2.5rem;
-  }
-
-  .error-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    padding: 0.625rem 1.375rem;
-    background-color: var(--color-accent);
-    color: var(--color-accent-on);
-    font-size: var(--text-sm);
-    font-weight: 600;
-    border-radius: var(--radius-md);
-    text-decoration: none;
-    transition:
-      background-color var(--duration-fast) var(--ease-out-expo),
-      transform         var(--duration-fast) var(--ease-out-expo);
-  }
-
-  .error-link:hover {
-    background-color: var(--color-accent-hover);
-    transform: translate3d(0, -1px, 0);
-  }
-
-  .error-link:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 3px;
   }
 </style>

@@ -27,8 +27,8 @@ const { n_correct, n_matches } = brier.summary;
       </p>
 
       <div class="hero-ctas">
-        <a href="/projects" class="cta-primary">See the work</a>
-        <a href="/contact" class="cta-ghost">Contact me</a>
+        <a href="/projects/" class="btn btn--primary">See the work</a>
+        <a href="/contact/" class="btn btn--ghost">Contact me</a>
         <a href="/SA_Resume.pdf" target="_blank" rel="noopener noreferrer" class="cta-resume">
           Download resume
         </a>
@@ -43,7 +43,7 @@ const { n_correct, n_matches } = brier.summary;
 
     <div class="hero-right">
       <BrierTrend>
-        <a href="/projects/truescout" class="hero-caption-link">
+        <a href="/projects/truescout/" class="hero-caption-link">
           TrueScout, World Cup 2026: {n_correct} of {n_matches} knockout matches called correctly
         </a>
         <span class="hero-caption-note">
@@ -59,9 +59,9 @@ const { n_correct, n_matches } = brier.summary;
     padding: 3rem 0 2.5rem;
     background:
       radial-gradient(ellipse 900px 700px at -8% 50%,
-        rgba(192, 193, 255, 0.08) 0%,
-        rgba(192, 193, 255, 0.04) 40%,
-        rgba(192, 193, 255, 0.01) 65%,
+        var(--color-accent-tint) 0%,
+        color-mix(in srgb, var(--color-accent) 4%, transparent) 40%,
+        color-mix(in srgb, var(--color-accent) 1%, transparent) 65%,
         transparent 85%);
   }
 
@@ -104,37 +104,6 @@ const { n_correct, n_matches } = brier.summary;
   }
 
   .hero-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
-
-  .cta-primary,
-  .cta-ghost {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    padding: 0.625rem 1.375rem;
-    border-radius: var(--radius-sm);
-    font-size: var(--text-sm);
-    text-decoration: none;
-    transition:
-      color            var(--duration-fast) var(--ease-out-expo),
-      border-color     var(--duration-fast) var(--ease-out-expo),
-      background-color var(--duration-fast) var(--ease-out-expo);
-  }
-  .cta-primary {
-    background-color: var(--color-accent);
-    color: var(--color-accent-on);
-    font-weight: 600;
-  }
-  .cta-primary:hover { background-color: var(--color-accent-hover); }
-  .cta-ghost {
-    color: var(--color-text-secondary);
-    font-weight: 500;
-    border: 1px solid var(--color-border);
-  }
-  .cta-ghost:hover {
-    color: var(--color-text-primary);
-    border-color: var(--color-text-tertiary);
-    background-color: var(--color-surface-elevated);
-  }
 
   /* The nav carries the resume button from 768px up */
   .cta-resume {
@@ -180,7 +149,7 @@ const { n_correct, n_matches } = brier.summary;
     .cta-resume { display: inline-flex; }
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 768px), (pointer: coarse) {
     .hero-caption-link { padding: 0.75rem 0; }
     .hero-facts { font-size: var(--text-base); gap: 0.5rem; }
   }

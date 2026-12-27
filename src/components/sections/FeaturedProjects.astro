@@ -7,7 +7,7 @@ import BentoGrid from './BentoGrid.astro';
 import BentoCard from '../primitives/BentoCard.astro';
 import ProjectVisual from '../charts/ProjectVisual.astro';
 import { Icon } from 'astro-icon/components';
-import { statusLabel } from '../../lib/projects';
+import { sortProjects, statusLabel } from '../../lib/projects';
 import brier from '../../data/truescout-brier.json';
 
 interface Props {
@@ -16,19 +16,14 @@ interface Props {
 
 const { projects } = Astro.props;
 
-const sorted = [...projects].sort((a, b) => {
-  if (a.data.featured && !b.data.featured) return -1;
-  if (!a.data.featured && b.data.featured) return 1;
-  if (a.data.featured && b.data.featured) return a.data.order - b.data.order;
-  return b.data.publishedAt.getTime() - a.data.publishedAt.getTime();
-});
+const sorted = sortProjects(projects);
 ---
 
 <section>
   <div class="page-section" style="padding-top: 2rem;">
     <header class="section-header">
       <h2 class="section-title">Featured Work</h2>
-      <a href="/projects" class="section-link">View all projects →</a>
+      <a href="/projects/" class="section-link">View all projects <Icon name="lucide:arrow-right" size={14} /></a>
     </header>
 
     <BentoGrid>
@@ -40,7 +35,7 @@ const sorted = [...projects].sort((a, b) => {
               <div class="card-main">
                 <div class="card-top">
                   {project.data.coverIcon && (
-                    <span class="card-icon">
+                    <span class="icon-tile">
                       <Icon name={project.data.coverIcon} size={20} />
                     </span>
                   )}
@@ -49,8 +44,8 @@ const sorted = [...projects].sort((a, b) => {
                   </span>
                 </div>
 
-                <h3 class="card-title">
-                  <a href={`/projects/${project.data.slug}`} class="card-title-link">{project.data.title}</a>
+                <h3 class="card-title" data-project-title={project.data.slug}>
+                  <a href={`/projects/${project.data.slug}/`} class="card-title-link">{project.data.title}</a>
                 </h3>
 
                 <p class="card-summary">{project.data.summary}</p>
@@ -84,7 +79,7 @@ const sorted = [...projects].sort((a, b) => {
                         class="card-live-link"
                         aria-label={`Live demo of ${project.data.title}`}
                       >
-                        Live ↗
+                        Live <Icon name="lucide:arrow-up-right" size={13} />
                       </a>
                     )}
                     {project.data.repoUrl && (
@@ -122,18 +117,6 @@ const sorted = [...projects].sort((a, b) => {
     align-items: center;
     justify-content: space-between;
     margin-bottom: 0.875rem;
-  }
-
-  .card-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    background-color: rgba(192, 193, 255, 0.08);
-    border-radius: var(--radius-sm);
-    color: var(--color-accent);
-    flex-shrink: 0;
   }
 
   .card-title {
@@ -253,7 +236,7 @@ const sorted = [...projects].sort((a, b) => {
     .card-layout--lead .card-visual { display: block; margin-bottom: 1.25rem; }
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 768px), (pointer: coarse) {
     .card-summary { font-size: var(--text-base); }
     .card-live-link,
     .card-source-link { min-height: 2.75rem; min-width: 2.75rem; }

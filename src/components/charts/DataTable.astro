@@ -2,6 +2,8 @@
 // src/components/charts/DataTable.astro
 // Text alternative for a chart: a native disclosure holding a real table.
 // The first cell of each row is its header.
+import { Icon } from 'astro-icon/components';
+
 interface Props {
   caption: string;
   columns: string[];
@@ -12,7 +14,7 @@ const { caption, columns, rows } = Astro.props;
 ---
 
 <details class="chart-data">
-  <summary>View data as a table</summary>
+  <summary><Icon name="lucide:chevron-right" size={14} /> View data as a table</summary>
   <div class="chart-data-scroll" tabindex="0" role="region" aria-label={caption}>
     <table>
       <caption>{caption}</caption>
@@ -43,8 +45,8 @@ const { caption, columns, rows } = Astro.props;
     font-weight: 500;
     cursor: pointer;
   }
-  summary::before { content: '▸' / ''; }
-  .chart-data[open] summary::before { content: '▾' / ''; }
+  summary :global(svg) { transition: transform var(--duration-base) var(--ease-out-expo); }
+  .chart-data[open] summary :global(svg) { transform: rotate(90deg); }
 
   .chart-data-scroll {
     max-height: 22rem;

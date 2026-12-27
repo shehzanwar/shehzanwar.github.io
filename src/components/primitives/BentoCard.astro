@@ -51,6 +51,7 @@ const { colSpan = 4, rowSpan = 1, href, label, class: className, interactive = f
     box-shadow: var(--shadow-card);
     overflow: hidden;
     transition:
+      background-color var(--duration-base) var(--ease-out-expo),
       transform      var(--duration-base) var(--ease-out-expo),
       box-shadow     var(--duration-base) var(--ease-out-expo),
       border-color   var(--duration-base) var(--ease-out-expo);
@@ -67,33 +68,32 @@ const { colSpan = 4, rowSpan = 1, href, label, class: className, interactive = f
     background: linear-gradient(
       90deg,
       transparent 0%,
-      rgba(192, 193, 255, 0.22) 50%,
+      var(--color-accent-line) 50%,
       transparent 100%
     );
     pointer-events: none;
   }
 
-  a.bento-inner:hover,
-  a.bento-inner:focus-visible,
-  .bento-inner--interactive:hover {
-    transform: translate3d(0, -2px, 0);
-    box-shadow:
-      var(--shadow-card-hover),
-      0 0 0 1px rgba(192, 193, 255, 0.1);
-    border-color: rgba(192, 193, 255, 0.22);
-    outline: none;
+  /* The still wrapper takes the pointer, so the lifted card can't slip out from under it */
+  @media (hover: hover) {
+    .bento-card:hover > a.bento-inner,
+    .bento-card:hover > .bento-inner--interactive {
+      transform: translate3d(0, -2px, 0);
+      box-shadow: var(--shadow-card-hover);
+      border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+    }
   }
 
-  .bento-inner:focus-visible {
-    outline: 2px solid rgba(192, 193, 255, 0.55);
-    outline-offset: 2px;
+  .bento-card > a.bento-inner:active,
+  .bento-card > .bento-inner--interactive:has(:global(.card-title-link:active)) {
+    opacity: 1;
+    transform: scale(0.99);
+    background-color: var(--color-surface-elevated);
+    transition-duration: 60ms;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .bento-inner { transition: none; }
-    a.bento-inner:hover,
-    a.bento-inner:focus-visible,
-    .bento-inner--interactive:hover { transform: none; }
+    .bento-card > .bento-inner { transform: none !important; }
   }
 
   /* Clamp span on medium screens */

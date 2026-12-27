@@ -6,7 +6,7 @@ import BentoCard from '../../components/primitives/BentoCard.astro';
 import { Icon } from 'astro-icon/components';
 import { getCollection } from 'astro:content';
 import { buildMeta } from '../../lib/seo';
-import { statusLabel } from '../../lib/projects';
+import { sortProjects, statusLabel } from '../../lib/projects';
 
 const meta = buildMeta({
   title: 'Projects — Shehzad Anwar',
@@ -17,12 +17,7 @@ const meta = buildMeta({
 const allProjects = await getCollection('projects');
 
 // Featured first (by order), then non-featured by publishedAt
-const projects = allProjects.sort((a, b) => {
-  if (a.data.featured && !b.data.featured) return -1;
-  if (!a.data.featured && b.data.featured) return 1;
-  if (a.data.featured && b.data.featured) return a.data.order - b.data.order;
-  return b.data.publishedAt.getTime() - a.data.publishedAt.getTime();
-});
+const projects = sortProjects(allProjects);
 
 ---
 
@@ -30,23 +25,22 @@ const projects = allProjects.sort((a, b) => {
   <div class="page-section">
     <header class="page-header">
       <h1 class="page-title">Projects</h1>
-      <p class="page-desc">
+      <p class="page-lead">
         Data pipelines, machine learning systems, and engineering projects —
         each one starting with a real problem worth solving.
       </p>
     </header>
 
     <BentoGrid>
-      {projects.map((project) => (
+      {projects.map((project, i) => (
         <BentoCard
-          href={`/projects/${project.data.slug}`}
-          colSpan={projects.length === 1 ? 12 : 6}
-          rowSpan={projects.length === 1 ? 2 : 1}
+          href={`/projects/${project.data.slug}/`}
+          colSpan={i === 0 && projects.length % 2 === 1 ? 12 : 6}
           label={project.data.title}
         >
           <div class="card-row">
             {project.data.coverIcon && (
-              <span class="card-icon">
+              <span class="icon-tile">
                 <Icon name={project.data.coverIcon} size={18} />
               </span>
             )}
@@ -55,7 +49,7 @@ const projects = allProjects.sort((a, b) => {
             </span>
           </div>
 
-          <h2 class="card-title">{project.data.title}</h2>
+          <h2 class="card-title" data-project-title={project.data.slug}>{project.data.title}</h2>
           <p class="card-summary">{project.data.summary}</p>
 
           <div class="card-footer">
@@ -75,42 +69,11 @@ const projects = allProjects.sort((a, b) => {
 </PageLayout>
 
 <style>
-  .page-header {
-    max-width: 56ch;
-    margin-bottom: 3rem;
-  }
-
-  .page-title {
-    font-size: var(--text-4xl);
-    font-weight: 700;
-    letter-spacing: var(--tracking-tight);
-    color: var(--color-text-primary);
-    margin-bottom: 1rem;
-  }
-
-  .page-desc {
-    font-size: var(--text-lg);
-    color: var(--color-text-secondary);
-    line-height: var(--leading-relaxed);
-  }
-
   .card-row {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     margin-bottom: 0.875rem;
-  }
-
-  .card-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: var(--radius-md);
-    background-color: rgba(192, 193, 255, 0.08);
-    color: var(--color-accent);
-    flex-shrink: 0;
   }
 
   .card-title {
@@ -127,6 +90,7 @@ const projects = allProjects.sort((a, b) => {
     color: var(--color-text-secondary);
     line-height: var(--leading-relaxed);
     flex-grow: 1;
+    max-width: 72ch;
     margin-bottom: 1.25rem;
   }
 

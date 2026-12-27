@@ -47,11 +47,6 @@ const jsonLd = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- Marks that scripts run, so reveal animations never hide content without JS -->
-    <script is:inline>
-      document.documentElement.classList.add('js');
-      document.addEventListener('astro:after-swap', () => document.documentElement.classList.add('js'));
-    </script>
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={meta.description} />
 
@@ -94,41 +89,22 @@ const jsonLd = {
     <slot />
 
     <script>
-      // Spotlight card pointer tracking — sets --mx/--my consumed by .spotlight-card in global.css
+      import { navigateTitles } from '../lib/transitions';
+
+      navigateTitles();
+
+      // iOS only applies :active styles when a touch listener exists
+      document.addEventListener('touchstart', () => {}, { passive: true });
+
+      // Spotlight card pointer tracking: sets --mx/--my consumed by .spotlight-card in global.css
       document.addEventListener('pointermove', (e) => {
-        const target = e.target as HTMLElement;
-        const card = target.closest?.('.spotlight-card') as HTMLElement | null;
+        if (e.pointerType !== 'mouse') return;
+        const card = (e.target as Element).closest?.<HTMLElement>('.spotlight-card');
         if (!card) return;
         const rect = card.getBoundingClientRect();
         card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
         card.style.setProperty('--my', `${e.clientY - rect.top}px`);
       });
-
-      // Scroll reveal — fade + rise on entry, respects prefers-reduced-motion
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      function initScrollReveal() {
-        const targets = document.querySelectorAll<HTMLElement>('.reveal-on-scroll');
-        if (prefersReducedMotion || !('IntersectionObserver' in window)) {
-          targets.forEach((el) => el.classList.add('is-revealed'));
-          return;
-        }
-        const observer = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (entry.isIntersecting) {
-                entry.target.classList.add('is-revealed');
-                observer.unobserve(entry.target);
-              }
-            }
-          },
-          { threshold: 0, rootMargin: '0px 0px -40px 0px' }
-        );
-        targets.forEach((el) => observer.observe(el));
-      }
-
-      initScrollReveal();
-      document.addEventListener('astro:page-load', initScrollReveal);
     </script>
   </body>
 </html>

@@ -13,7 +13,7 @@ const meta = buildMeta({
 <PageLayout meta={meta}>
   <div class="page-section">
     <section class="about-intro" aria-labelledby="about-heading">
-      <h1 id="about-heading" class="about-heading">About</h1>
+      <h1 id="about-heading" class="page-title">About</h1>
       <p class="about-body">
         I'm a Machine Learning &amp; Data Analyst based in the San Francisco Bay Area,
         pursuing a Master of Science in Analytics at Georgia Tech (expected 2027).
@@ -42,9 +42,9 @@ const meta = buildMeta({
       </p>
 
       <nav class="about-links" aria-label="More about my work">
-        <a href="/experience">Experience</a>
-        <a href="/projects">Projects</a>
-        <a href="/contact">Contact</a>
+        <a href="/experience/">Experience</a>
+        <a href="/projects/">Projects</a>
+        <a href="/contact/">Contact</a>
       </nav>
     </section>
   </div>
@@ -52,14 +52,6 @@ const meta = buildMeta({
 
 <style>
   .about-intro { max-width: 68ch; }
-
-  .about-heading {
-    font-size: var(--text-4xl);
-    font-weight: 700;
-    letter-spacing: var(--tracking-tight);
-    color: var(--color-text-primary);
-    margin-bottom: 1.5rem;
-  }
 
   .about-body {
     font-size: var(--text-lg);

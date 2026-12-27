@@ -2,21 +2,27 @@
 // src/pages/projects/[slug].astro
 import PageLayout from '../../layouts/PageLayout.astro';
 import ProjectDetail from '../../components/sections/ProjectDetail.astro';
+import { Icon } from 'astro-icon/components';
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import { buildMeta } from '../../lib/seo';
+import { sortProjects } from '../../lib/projects';
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects');
-  return projects.map(entry => ({
+  const projects = sortProjects(await getCollection('projects'));
+  return projects.map((entry, i) => ({
     params: { slug: entry.data.slug },
-    props: { entry },
+    // The last project leads back to the first
+    props: { entry, next: projects[(i + 1) % projects.length]! },
   }));
 }
 
-interface Props { entry: CollectionEntry<'projects'> }
+interface Props {
+  entry: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'>;
+}
 
-const { entry } = Astro.props;
+const { entry, next } = Astro.props;
 const { Content } = await render(entry);
 
 const meta = buildMeta({
@@ -42,10 +48,22 @@ const softwareSourceCodeLd = entry.data.repoUrl && {
     <script type="application/ld+json" is:inline set:html={JSON.stringify(softwareSourceCodeLd)} />
   )}
   <div class="page-section">
-    <a href="/projects" class="back-link">← All projects</a>
+    <a href="/projects/" class="back-link"><Icon name="lucide:arrow-left" size={14} /> All projects</a>
     <ProjectDetail entry={entry}>
       <Content />
     </ProjectDetail>
+
+    <nav class="project-end" aria-label="More projects">
+      <a href={`/projects/${next.data.slug}/`} class="next-project">
+        <span class="next-label">Next project</span>
+        <span class="next-title" data-project-title={next.data.slug}>{next.data.title}</span>
+        <span class="next-arrow"><Icon name="lucide:arrow-right" size={28} /></span>
+      </a>
+      <div class="end-actions">
+        <a href="/contact/" class="btn btn--primary">Contact me</a>
+        <a href="/projects/" class="btn btn--ghost">All projects</a>
+      </div>
+    </nav>
   </div>
 </PageLayout>
 
@@ -53,6 +71,7 @@ const softwareSourceCodeLd = entry.data.repoUrl && {
   .back-link {
     display: inline-flex;
     align-items: center;
+    gap: 0.375rem;
     font-size: var(--text-sm);
     color: var(--color-text-tertiary);
     text-decoration: none;
@@ -62,7 +81,55 @@ const softwareSourceCodeLd = entry.data.repoUrl && {
 
   .back-link:hover { color: var(--color-text-primary); }
 
+  .project-end { margin-top: 5rem; }
+
+  .next-project {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1.5rem;
+    padding: 2rem 0.5rem 2rem 0;
+    border-block: 1px solid var(--color-border);
+    text-decoration: none;
+    transition: border-color var(--duration-base) var(--ease-out-expo);
+  }
+  .next-label {
+    grid-column: 1;
+    font-size: var(--text-sm);
+    color: var(--color-text-tertiary);
+  }
+  .next-title {
+    grid-column: 1;
+    margin-top: 0.25rem;
+    font-size: var(--text-3xl);
+    font-weight: 700;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text-primary);
+    transition: color var(--duration-fast) var(--ease-out-expo);
+  }
+  .next-arrow {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    color: var(--color-accent);
+    transition: transform var(--duration-base) var(--ease-out-expo);
+  }
+  .next-project:hover { border-color: var(--color-text-tertiary); }
+  .next-project:hover .next-title { color: var(--color-accent); }
+  .next-project:hover .next-arrow { transform: translateX(6px); }
+
+  .end-actions { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; margin-top: 2rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .next-project:hover .next-arrow { transform: none; }
+  }
+
   @media (max-width: 768px) {
-    .back-link { min-height: 2.75rem; margin-bottom: 1.5rem; }
+    .project-end { margin-top: 3rem; }
+    .next-title { font-size: var(--text-2xl); }
+    .back-link { margin-bottom: 1.5rem; }
+  }
+  @media (max-width: 768px), (pointer: coarse) {
+    .back-link { min-height: 2.75rem; }
   }
 </style>

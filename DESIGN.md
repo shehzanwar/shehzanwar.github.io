@@ -126,6 +126,8 @@ The palette is rooted in a "Deep Dark" aesthetic. The foundation is a rich charc
 - **Surface Layers:** Secondary surfaces use a slightly lighter navy-charcoal (#1b1b23) to create depth without sacrificing the dark mood.
 - **Accents:** Neon-adjacent hues are used sparingly as 1px "glow" borders or tiny pips of color to signify life and interactivity within a static layout.
 
+- **Tints:** use the `-tint` (fill) and `-line` (border) tokens in `global.css`, which derive from the accent. Don't write the accent as raw `rgba()`.
+
 ## Typography
 
 This design system uses **Geist** to achieve a technical, monospaced-adjacent feel while maintaining the readability of a premium grotesque. 
@@ -164,16 +166,28 @@ We avoid the "playfulness" of fully rounded pill shapes in favor of a 0.25rem (4
 - Bars start at zero. Text never scales with the graphic and is at least 12px.
 - Cards use the `compact` variant.
 
+## Motion
+
+Motion explains where you are and confirms what you pressed. Content is never hidden waiting to animate, and there are no scroll reveals.
+
+- **Between pages:** the header holds still, its underline slides to the new section, and a project's title travels between its card and its page. Everything else fades out quickly, then in, so two pages of text never overlap.
+- **Press:** every link and button responds. Buttons scale to 0.97, cards to 0.99, menu items brighten, text links dim.
+- **Hover:** cards lift 2px and a soft indigo light follows the pointer. Arrows move, not the rows that hold them.
+- **Timing:** `--duration-fast` 150ms for feedback and closing, `--duration-base` 250ms for state changes, `--duration-slow` 400ms for the phone menu and moving titles. Always ease out; never bounce.
+- **Reduced motion:** movement is removed; colour and state changes stay.
+
 ## Components
+
+Shared classes live in `global.css`: `.btn` (`--primary`, `--ghost`), `.page-header`, `.page-title`, `.page-lead`, `.group-label`, `.icon-tile`, `.chip`. Icons come from Lucide, not typed arrows. Touch screens of any width get 44px targets.
 
 ### Buttons
 - **Primary:** Solid indigo background with deep indigo (#0d0096) text. No shadow, 4px border radius.
 - **Secondary:** Ghost style. Transparent background with a 1px border (#A1A1AA at 20%). Subtle white text.
-- **Refinement:** All buttons use a 200ms transition on hover, slightly increasing the border opacity or background brightness.
+- **Refinement:** All buttons use a 150ms transition on hover, slightly increasing the border opacity or background brightness.
 
 ### Cards
 - **Project Cards:** Deep charcoal background, 1px border. Feature an "Inner Glow" (a top-edge light stroke) to separate them from the background.
-- **Glassmorphism:** Use for navigation bars and floating overlays. Background: `rgba(10, 10, 11, 0.7)` with a `backdrop-filter: blur(12px)`.
+- **Glassmorphism:** Use for navigation bars and floating overlays. Background: `#0d0d15` at 85% with a `backdrop-filter: blur(16px)`.
 
 ### Inputs & Fields
 - **Style:** Underlined or fully enclosed with 1px borders. Focus state changes border color to Primary Indigo with a 2px outer glow.

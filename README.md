@@ -21,7 +21,7 @@ The site deploys automatically to GitHub Pages on every push to `main` via GitHu
 | Layer | Technology |
 |---|---|
 | Framework | [Astro v5](https://astro.build) — static output, Content Layer API |
-| UI Islands | [React 19](https://react.dev) — the navigation is the only one |
+| Interactivity | Plain TypeScript in Astro `<script>` tags — no UI framework |
 | Styling | [Tailwind CSS v4](https://tailwindcss.com) — `@theme` directive, no config file |
 | Charts | Hand-built Astro components — inline SVG and HTML, no chart library |
 | Schema Validation | [Zod](https://zod.dev) — enforces frontmatter shape at build time |
@@ -71,16 +71,15 @@ shehzanwar.github.io/
 ├── src/
 │   ├── components/
 │   │   ├── charts/           # Build-time charts and diagrams, one visual per project
-│   │   ├── islands/          # React interactive islands (Nav)
 │   │   ├── primitives/       # Low-level Astro components (BentoCard)
-│   │   └── sections/         # Page section components (Hero, FeaturedProjects, etc.)
+│   │   └── sections/         # Page section components (Nav, Hero, FeaturedProjects, etc.)
 │   ├── content/
 │   │   ├── projects/         # ← ADD NEW PROJECTS HERE (one .md file per project)
 │   │   ├── experience/       # Work experience entries
 │   │   ├── skills/           # Skill entries for the About page grid
 │   │   └── site-meta/        # Site-wide metadata (name, headline, socials)
 │   ├── data/                 # JSON results behind the charts
-│   ├── lib/                  # Shared helpers (SEO, dates, status labels)
+│   ├── lib/                  # Shared helpers (SEO, dates, project order, page transitions)
 │   ├── layouts/              # BaseLayout and PageLayout wrappers
 │   ├── pages/                # Astro file-based routes
 │   ├── styles/
@@ -145,7 +144,7 @@ Full paragraphs, headings, lists, and code blocks all render correctly.
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `title` | string (3–80 chars) | Yes | Project display name |
-| `slug` | string | Yes | URL path segment: `/projects/{slug}`. Must be lowercase kebab-case: `^[a-z][a-z0-9-]*$` |
+| `slug` | string | Yes | URL path segment: `/projects/{slug}/`. Must be lowercase kebab-case: `^[a-z][a-z0-9-]*$` |
 | `summary` | string (20–200 chars) | Yes | Shown on project cards and at the top of the project page; also the page's `<meta>` description |
 | `description` | string (min 10 chars) | Yes | Longer description. Validated, but not currently shown on the site |
 | `category` | enum | Yes | See valid values below |

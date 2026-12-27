@@ -1,18 +1,12 @@
 ---
 // src/components/sections/Footer.astro
 import { getEntry } from 'astro:content';
+import { siteLinks } from '../../lib/nav';
 
 const year = new Date().getFullYear();
 const siteMeta = await getEntry('siteMeta', 'index');
 const email = siteMeta?.data.email;
 const socials = siteMeta?.data.socials ?? {};
-
-const footerLinks = [
-  { label: 'About',      href: '/about'      },
-  { label: 'Projects',   href: '/projects'   },
-  { label: 'Experience', href: '/experience' },
-  { label: 'Contact',    href: '/contact'    },
-];
 
 const contactLinks = [
   { label: 'Email',    href: email && `mailto:${email}`, external: false },
@@ -27,7 +21,7 @@ const contactLinks = [
 
     <nav aria-label="Footer navigation">
       <ul class="footer-list">
-        {footerLinks.map(({ label, href }) => (
+        {siteLinks.map(({ label, href }) => (
           <li><a class="footer-link" href={href}>{label}</a></li>
         ))}
       </ul>
@@ -93,7 +87,7 @@ const contactLinks = [
   .footer-link:hover,
   .footer-link:focus-visible { color: var(--color-text-primary); }
 
-  @media (max-width: 768px) {
+  @media (max-width: 768px), (pointer: coarse) {
     .footer-link { min-height: 2.75rem; min-width: 2.75rem; }
   }
 </style>

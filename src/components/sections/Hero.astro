@@ -9,9 +9,7 @@ const siteMeta = await getEntry('siteMeta', 'index');
 const name = siteMeta?.data.name ?? 'Shehzad Anwar';
 const headline = siteMeta?.data.headline ?? 'Machine Learning & Data Analyst';
 
-const { n_correct, n_matches, n_with_market } = brier.summary;
-const scored = brier.matches.filter((m) => m.brier_market !== null);
-const modelOnScored = (scored.reduce((sum, m) => sum + m.brier_model, 0) / scored.length).toFixed(3);
+const { n_correct, n_matches } = brier.summary;
 ---
 
 <section class="hero" aria-labelledby="hero-headline">
@@ -49,7 +47,7 @@ const modelOnScored = (scored.reduce((sum, m) => sum + m.brier_model, 0) / score
           TrueScout, World Cup 2026: {n_correct} of {n_matches} knockout matches called correctly
         </a>
         <span class="hero-caption-note">
-          Bookmakers are averaged over the {n_with_market} matches with odds; on those the model averaged {modelOnScored}.
+          Forecasts saved before each kickoff. Both lines cover the same {n_matches} matches.
         </span>
       </BrierTrend>
     </div>

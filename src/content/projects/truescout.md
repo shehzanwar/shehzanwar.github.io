@@ -1,8 +1,8 @@
 ---
 title: "TrueScout — World Cup 2026 Intelligence"
 slug: truescout
-summary: "A World Cup 2026 dashboard: league-adjusted Bayesian player ratings, 100K-run bracket simulations, and a closed, scored track record — 24/32 knockout matches called correctly, avg Brier 0.202."
-description: "World Cup 2026 intelligence platform built end-to-end: hierarchical Bayesian player ratings (pure NumPy, no PyMC/NumPyro dependency) with league-adjustment via partial pooling, 100K-run Monte Carlo bracket simulations with calibrated advancement probabilities, and Brier-score self-evaluation against bookmaker odds. Final tournament record: 32 matches graded, 24 correct, average Brier score 0.202 — a 19.2% improvement over a coin flip."
+summary: "World Cup 2026 forecasts and league-adjusted player ratings. Saved before kickoff: 24 of 31 knockout matches called correctly, Brier score 0.171."
+description: "World Cup 2026 intelligence platform built end-to-end: hierarchical Bayesian player ratings (pure NumPy, no PyMC/NumPyro dependency) with league-adjustment via partial pooling, 100K-run Monte Carlo bracket simulations with calibrated advancement probabilities, and Brier-score self-evaluation against bookmaker odds. Forecasts saved before kickoff: 24 of 31 knockout matches called correctly, Brier score 0.171 against 0.169 for bookmakers and 0.250 for a coin flip."
 category: Predictive Analytics
 stack:
   - Python
@@ -15,7 +15,7 @@ stack:
   - Scikit-Learn
   - LLM Integration
 repoUrl: https://github.com/shehzanwar/TrueScout-WC26
-liveUrl: https://truescout.vercel.app
+liveUrl: https://truescout.vercel.app/world-cup-2026
 featured: true
 order: 1
 coverIcon: lucide:radar
@@ -46,18 +46,31 @@ The output is a calibrated probability distribution for every team reaching ever
 
 ## Self-Evaluation — Brier Score vs. Bookmaker Baseline
 
-Prediction systems without honest self-assessment are sports-media content dressed as analytics. TrueScout tracked a running Brier score across all completed matches, compared against the implied probabilities from major betting markets — the sharpest publicly available baseline. Over the 30 matches with bookmaker odds, the market scored better than the model (0.171 against 0.200; lower is better).
+Prediction systems without honest self-assessment are sports-media content dressed as analytics. TrueScout scores the last forecast saved before each kickoff with a Brier score, and compares it with a coin flip and with the probabilities implied by bookmaker odds on the same matches.
 
 ## Final Record
 
-The tournament ended July 19, 2026, and the pipeline is now frozen. Final scored results: **32 matches graded, 24 correct (75%), average Brier score 0.202** — a 19.2% improvement over an uninformed coin-flip baseline. On the 30 matches with bookmaker odds, the model averaged 0.200 against the bookmakers' 0.171, so it beat a coin flip but not the market. The dashboard reflects the final run and is no longer updating.
+The tournament ended July 19, 2026, and the pipeline is now frozen.
+
+| 31 matches | Brier score (lower is better) | Favourite advanced |
+|---|---|---|
+| TrueScout | 0.171 | 24 of 31 |
+| Bookmakers | 0.169 | 23 of 31 |
+| Coin flip | 0.250 | n/a |
+
+TrueScout did much better than a coin flip and about as well as the bookmakers. 31 matches is too few to say which of the two was better.
+
+- One knockout match, South Africa v Canada, has no forecast saved before kickoff and is left out.
+- The timing comes from the repository's commit history: forecasts were saved between 16 minutes and 18 hours before kickoff.
+- Bookmaker figures are ESPN's 90-minute odds with the draw split evenly, not closing odds.
+- The model changed during the tournament, so this is the record of the project rather than of one fixed model.
 
 ## Guardrailed LLM Scouting Narratives
 
-Each player profile includes a generated scouting narrative. The LLM generation is confidence-gated: players with high model certainty (large sample, consistent performance) receive a data-analyst-voice summary that cites specific metrics. Players with sparse data receive a scout-voice summary that reflects the uncertainty explicitly — no invented statistics, no false confidence. The gating logic enforces this in code, not in the prompt.
+During the tournament a language model wrote scouting reports from each player's figures. The site now shows the saved reports, labelled as AI-written, and makes no live AI calls. Generation was confidence-gated: players with high model certainty (large sample, consistent performance) receive a data-analyst-voice summary that cites specific metrics. Players with sparse data receive a scout-voice summary that reflects the uncertainty explicitly — no invented statistics, no false confidence. The gating logic enforces this in code, not in the prompt.
 
 ## Operational Reliability — Nightly Pipeline (Now Disabled)
 
-During the tournament, the ETL ran nightly on GitHub Actions across nine sequential steps: data ingestion from multiple sources, validation against expected schemas, league normalization, Bayesian model refit, bracket simulation rerun, output assertion checks (probability sums to 1, Brier score within bounds), database write to DuckDB, and API cache refresh, with soft-fail logic for non-critical data gaps. Zero manual intervention was required for the full tournament run. The pipeline is now disabled and the data is frozen at the final tournament state.
+During the tournament, the ETL ran nightly on GitHub Actions across nine sequential steps: data ingestion from multiple sources, validation against expected schemas, league normalization, Bayesian model refit, bracket simulation rerun, output assertion checks (probability sums to 1, Brier score within bounds), database write to DuckDB, and API cache refresh, with soft-fail logic for non-critical data gaps. Sofascore blocks cloud servers, so its data was added from a local machine. The pipeline is now disabled and the data is frozen at the final tournament state.
 
-A successor project, TrueScout-PL, is in active development, applying the same rating and calibration approach to the Premier League.
+A successor project, TrueScout-PL, is in active development, applying the same rating and calibration approach to the Premier League. Its forecasts are live at [truescout.vercel.app](https://truescout.vercel.app).
